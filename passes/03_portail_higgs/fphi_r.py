@@ -1,3 +1,4 @@
+import os as _os
 """Couplage direct F(φ)R du boson mimétique (φ = temps propre cosmique) et tension de Hubble.
 
 Action (repère de Jordan, 8πG0 = 1) :
@@ -145,4 +146,4 @@ if __name__ == '__main__':
     for dl in (0.04, 0.08, 0.15):
         key = f'B_400_delta{dl}'; res[key] = fit('B', 400, False, fix_delta=dl)
         print(key, {k: round(v, 4) for k, v in res[key].items()}, flush=True)
-    json.dump(res, open('/tmp/fphi_r.json', 'w'), indent=1)
+    json.dump(res, open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'fphi_r.json'),'w'), indent=1)

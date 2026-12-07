@@ -1,6 +1,6 @@
 """Puits mimétique V<0 : ρ_sombre a³ = ω_c,tard + Δω·S(x), S = 1/(1+e^{2(x-x_c)/s}), x = ln a.
 p = -V = -Δω a⁻³ S'/3 > 0. Priors compressés CMB + DESI DR2 + Pantheon+ (± SH0ES). Indicatif."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json, like_k as L
 from model import C, OMR
 from scipy.optimize import minimize
@@ -38,4 +38,4 @@ if __name__=='__main__':
                 h,omc,dw=best.x; cd=chi(best.x,False,zc,s)
                 res[f'{zc}_{s}_{prior}']=dict(H0=100*h,omc=omc,dw=dw,chi2=float(best.fun),chi2_data=cd)
                 print(zc,s,'SH0ES' if prior else 'sans','H0=%.2f ωc=%.4f Δω=%.4f χ²tot=%.2f χ²données=%.2f'%(100*h,omc,dw,best.fun,cd),flush=True)
-    json.dump(res,open('/tmp/ev/mimwell.json','w'),indent=1)
+    json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'mimwell.json'),'w'),indent=1)

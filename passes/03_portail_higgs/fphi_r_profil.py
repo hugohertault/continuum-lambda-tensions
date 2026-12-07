@@ -1,3 +1,4 @@
+import os as _os
 import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import fphi_r as M, numpy as np, json
 from scipy.optimize import minimize
@@ -12,4 +13,4 @@ for kind,free in (('L',False),('B',True)):
             best=min(best,r.fun)
         rows.append((float(100*h),float(best))); print(kind,round(100*h,2),round(best,2),flush=True)
     out[kind]=rows
-json.dump(out,open('/tmp/prof.json','w'))
+json.dump(out,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'fphi_r_profil.json'),'w'))

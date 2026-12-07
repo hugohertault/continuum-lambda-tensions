@@ -2,11 +2,11 @@
 Croissance dépendant de k (fond ΛCDM) :
  dδc/dN=-Θc ; dδb/dN=-Θb ; dΘc/dN=-(2+dlnH/dN)Θc-1.5(ε δc+ρb δb)/H^2+(c_s k/(aH))^2 δc ; dΘb/dN=-(2+dlnH/dN)Θb-1.5(ε δc+ρb δb)/H^2
 σ8 = intégrale du spectre Eisenstein-Hu × suppression^2 ; suppression de P(k) aux échelles Lyman-α (k = 1-5 h/Mpc, z = 3)."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json, like
 from model import C, OMR
 from scipy.integrate import quad
-ref=json.load(open('/tmp/ev/ref.json')); h,omc=ref['lcdm']['x']; ob=0.02236
+ref=json.load(open(_os.path.join(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'),'ref.json'))); h,omc=ref['lcdm']['x']; ob=0.02236
 lna=np.linspace(np.log(1e-2),0,3000); a=np.exp(lna); dN=lna[1]-lna[0]
 H=like.H_w0wa(lna,h,omc,ob); eps=omc/C**2*a**-3; rb=ob/C**2*a**-3; dlnH=np.gradient(np.log(H),lna)
 def growth(k_hMpc,cs):
@@ -19,7 +19,7 @@ def growth(k_hMpc,cs):
         out[i]=(eps[i]*y[0]+rb[i]*y[1])/(eps[i]+rb[i])
         if i<len(a)-1: k1=f(i,y); k2=f(i+1,y+dN*k1); y=y+dN*(k1+k2)/2
     return out
-exec(open('/tmp/ev/massfunc.py').read().split('ns=0.965')[0].split('col=json')[0])
+exec(open(_os.path.join(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'),'massfunc.py')).read().split('ns=0.965')[0].split('col=json')[0])
 Om=(omc+ob)/h**2; fb=ob/(omc+ob)
 def T_EH(k):
     om=Om*h**2; s=44.5*np.log(9.83/om)/np.sqrt(1+10*(ob)**0.75)
@@ -44,4 +44,4 @@ for gam in [0,1e-10,1e-9,1e-8,3e-8,1e-7,3e-7,1e-6]:
     sup=lambda k,R: float(np.interp(np.log(k),np.log(ks),R)**2)
     res[gam]=dict(c_s=float(cs),sigma8_ratio=float(r),S8=float(0.817*r),P_supp_z3={str(k):sup(k,R3) for k in [0.5,1,3,5,10]})
     print('γ=%.0e c_s=%.1e  σ8/σ8_ΛCDM=%.4f  S8=%.3f  P/P_ΛCDM à z=3 : k=1:%.3f k=3:%.3f k=5:%.3f k=10:%.3f'%(gam,cs,r,0.817*r,sup(1,R3),sup(3,R3),sup(5,R3),sup(10,R3)),flush=True)
-json.dump(res,open('/tmp/ev/cs_s8.json','w'),indent=1)
+json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'cs_s8.json'),'w'),indent=1)

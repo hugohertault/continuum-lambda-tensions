@@ -2,7 +2,7 @@
 Exact en ln a :  ε a^3 = ω_c,early/C^2 - ∫ a^3 (dV/dln a) dln a ;  bilan net : Δω_c = 3∫ a^3 V dln a > 0
 => l'énergie de la bosse est RENDUE à la matière noire (contrairement à l'EDE axionique qui se dilue en a^-6).
 ATTENTION : priors de distance CMB (R, l_A, ω_b) valables pour une physique précoce standard : test seulement indicatif."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json, like_k as L
 from model import C, OMR
 from scipy.optimize import minimize
@@ -38,4 +38,4 @@ for zc in [1500,3500,8000]:
         h,omc,f,s=best.x; m=model(h,omc,f,zc,s); c0=chi(best.x,False,zc)
         res[f'{zc}_{prior}']=dict(x=list(map(float,best.x)),H0=100*h,chi2=float(best.fun),chi2_donnees=c0,omc_early=omc,omc_late=m[3])
         print('z_c',zc,'SH0ES' if prior else 'sans','H0=%.2f f=%.3f s=%.2f ωc tôt %.4f -> tard %.4f  χ²tot %.2f χ²données %.2f (ΛCDM 1422.03)'%(100*h,f,s,omc,m[3],best.fun,c0),flush=True)
-json.dump(res,open('/tmp/ev/h0_early.json','w'),indent=1)
+json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'h0_early.json'),'w'),indent=1)

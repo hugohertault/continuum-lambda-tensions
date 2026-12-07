@@ -1,5 +1,5 @@
 """Bosse V>0 (Δω<0 : moins de poussière tôt) : effet sur δ_m (S8) et H0 (priors compressés), à paramètres tardifs ΛCDM."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json
 from growth_well import run
 from mimwell import chi
@@ -20,4 +20,4 @@ for zc in [2000,5000,20000]:
         h,omc=b.x; d=run(h,omc,dw,zc,0.3)/ref
         out[f'{zc}_{dw}']=dict(H0=100*h,omc=omc,chi2=b.fun,delta_ratio=d)
         print('z_c=%6d Δω=%+.3f  H0=%.2f ωc_tard=%.4f χ²=%.2f (ΛCDM 1422.03)  δ_m/δ_ΛCDM=%.3f'%(zc,dw,100*h,omc,b.fun,d))
-json.dump(out,open('/tmp/ev/s8_bump.json','w'),indent=1)
+json.dump(out,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'s8_bump.json'),'w'),indent=1)

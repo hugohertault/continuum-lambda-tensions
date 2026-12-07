@@ -1,5 +1,6 @@
+import os as _os
 import sys, json, numpy as np
-sys.path.insert(0,'/tmp/fit')
+sys.path.insert(0,_os.path.dirname(_os.path.abspath(__file__)))
 from multiprocessing import Pool
 from scipy.optimize import minimize
 P0=np.array([1.04190,0.02237,0.1200,3.044,0.9649,0.0544]); ST=np.array([3e-4,1.5e-4,1.2e-3,0.014,0.004,0.007])
@@ -24,4 +25,4 @@ if __name__=='__main__':
     specs.append(('puits_zc2000_libre+SH0ES',(0.01,2000,0.3),True,True))
     for om in [-0.003,-0.006]: specs.append((f'bosse_zc20000_om{om}',(om,20000,0.3),False,False))
     with Pool(4) as p: res=p.map(job,specs)
-    json.dump(res,open('/tmp/fit/fits.json','w'),indent=1)
+    json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'fits.json'),'w'),indent=1)

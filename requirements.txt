@@ -5,3 +5,4 @@ emcee>=3.1
 sacc>=0.12
 astropy>=6.0
 sympy>=1.12
+matplotlib>=3.7

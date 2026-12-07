@@ -1,5 +1,5 @@
 import numpy as np, sys
-sys.path.insert(0,'/tmp/ev')
+import os as _os; sys.path.insert(0,_os.path.dirname(_os.path.abspath(__file__)))
 from model import C, OMG, OMR
 from scipy.linalg import cholesky, solve_triangular
 D='/tmp/dl/'

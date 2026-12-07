@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prépare l'environnement de reproduction.
-# Les scripts utilisent des chemins historiques (/tmp/...) : ce script les crée, pour reproduire les calculs à l'identique.
+# Les scripts des passes 05 utilisent des chemins de travail (/tmp/...) : ce script les crée, pour reproduire les calculs à l'identique.
 # Usage : bash setup/setup.sh        (depuis la racine du repo)
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -28,9 +28,6 @@ mkdir -p /tmp/dl && cp "$REPO/common/fetch_data.py" /tmp/dl/ && python3 /tmp/dl/
 
 echo "== 4. Planck plik-lite (planck-lite-py)"
 [ -d /tmp/planck-lite-py ] || git clone https://github.com/heatherprince/planck-lite-py /tmp/planck-lite-py
-
-echo "== 5. Modules communs des premières passes (ex-/tmp/ev)"
-[ -e /tmp/ev ] || ln -s "$REPO/common" /tmp/ev
 
 echo "== 6. Répertoire de travail et gabarit C_l (P-ACT, prolongement jusqu'à l = 8600)"
 mkdir -p /tmp/fit && cp "$P5/templates/fid_cl_8600.npy" /tmp/fit/

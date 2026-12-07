@@ -1,6 +1,6 @@
 import sys, json
 sys.argv=['x']
-src=open('fphi_r.py').read().split("if __name__ == '__main__':")[0]
+import os; src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','03_portail_higgs','fphi_r.py')).read().split("if __name__ == '__main__':")[0]
 src=src.replace("def Sprof(kind, zt, w=0.25):","def Sprof(kind, zt, w=None):\n    w = WOFF if w is None else w")
 WOFF=0.25
 exec(src)

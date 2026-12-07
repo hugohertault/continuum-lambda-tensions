@@ -1,7 +1,7 @@
 """Portail de Higgs mimétique : v(φ=t) => m_e(t). Effet principal sur les observables de fond : 1+z_* et 1+z_drag ∝ m_e.
 Approximation : on néglige σ_T ∝ m_e^-2 (amortissement) et la validité réduite des priors de distance CMB.
 Comparaison : analyse complète ACT DR6+Planck+DESI DR2+Pantheon+ (arXiv:2508.09025) : m_e/m_e0 = 1.0078 ± 0.0047, H0 = 69.41 ± 0.68."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json, like_k as L
 from scipy.optimize import minimize
 lna=np.linspace(np.log(1e-8),0,6000); ob=0.02236; H0S=(73.04,1.04)
@@ -31,4 +31,4 @@ for d in [-0.01,0,0.01,0.02,0.03,0.04]:
     rr=minimize(lambda q:chi([q[0],q[1],d],'lcdm_me',False),[0.68+0.5*d*1.5,0.12+d*0.1],method='Nelder-Mead',options=dict(xatol=1e-7,fatol=1e-5,maxiter=20000))
     prof.append((d,float(rr.fun),float(100*rr.x[0]))); print('δ=%.2f χ²=%.2f H0=%.2f'%prof[-1])
 res['profil_lcdm_me']=prof
-json.dump(res,open('/tmp/ev/h0_me.json','w'),indent=1)
+json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'h0_me.json'),'w'),indent=1)

@@ -26,4 +26,4 @@ for zt in [3,10,30,100,300,1000]:
     fV=dqmax(lo,zt,s)[1]
     out[f'{zt}_{s}']=dict(D_max=lo,V_frac_at_zt=fV)
     print(zt,s,'Δω_c/ω_c max = %.4f'%lo,' V/ρ à z_t = %.4f'%fV)
-json.dump(out,open('/tmp/w/q_transfer2.json','w'),indent=1)
+json.dump(out,open('q_transfer2.json','w'),indent=1)

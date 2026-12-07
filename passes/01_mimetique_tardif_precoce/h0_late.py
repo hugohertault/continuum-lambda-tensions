@@ -1,6 +1,6 @@
 """A. Potentiel mimétique tardif libre = n'importe quel H(z) tardif (dégénérescence). On le représente par
 une densité d'énergie noire effective libre par paliers en z (4 noeuds, interpolation en ln a) + prior SH0ES."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json, like
 from model import C, OMR
 from scipy.optimize import minimize
@@ -28,4 +28,4 @@ for model,x0 in [('lcdm',[0.683,0.1197]),('w0wa',[0.678,0.1208,-0.85,-0.56]),('n
         r=minimize(chi,r.x,args=(model,prior),method='Nelder-Mead',options=dict(xatol=1e-7,fatol=1e-5,maxiter=40000))
         c0=chi(r.x,model,False); res[f'{model}_{prior}']=dict(x=list(map(float,r.x)),chi2=float(r.fun),chi2_sans_prior=c0,H0=100*r.x[0],tension_sigma=(H0S[0]-100*r.x[0])/H0S[1])
         print(model,'prior SH0ES' if prior else 'sans prior','H0=%.2f'%(100*r.x[0]),'chi2 total %.2f'%r.fun,'chi2 données %.2f'%c0,np.round(r.x,3),flush=True)
-json.dump(res,open('/tmp/ev/h0_late.json','w'),indent=1)
+json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'h0_late.json'),'w'),indent=1)

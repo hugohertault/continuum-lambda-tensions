@@ -1,7 +1,7 @@
 """Croissance linéaire sous-horizon avec puits mimétique : D = δρ_sombre·a³ n'est PAS réduit quand le fond perd Δω.
 dD/dx = -E Θ/H ; dΘ/dx = -2Θ - 1.5 (D+D_b) a^-3/(C² H) ; E = ε a³ = ω_c + Δω(S - S'/3).
 Baryons couplés aux photons avant z=1060 (D_b=0), puis tombent dans les puits. Mode k ≫ k_eq, normalisation primordiale identique."""
-import sys; sys.path.insert(0,'/tmp/ev')
+import sys; import os as _os; sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','common'))
 import numpy as np, json
 from model import C, OMR
 from scipy.integrate import solve_ivp
@@ -33,4 +33,4 @@ for name,p in {'LCDM_bestfit':(0.6832,0.11972,0,5000,0.3),
                'puits_zc10000_bestfit':(0.7022,0.1268,0.15,10000,0.3)}.items():
     r=run(*p)/ref; out[name]=dict(params=p,delta_ratio=r,P_ratio=r**2)
     print('%-30s δ_m/δ_ΛCDM = %.3f  (P ×%.2f)'%(name,r,r*r))
-json.dump(out,open('/tmp/ev/growth_well.json','w'),indent=1)
+json.dump(out,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'growth_well.json'),'w'),indent=1)

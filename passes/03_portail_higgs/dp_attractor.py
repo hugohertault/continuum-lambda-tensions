@@ -1,3 +1,4 @@
+import os as _os
 """Attracteur de Damour-Polyakov / Damour-Nordtvedt : scalaire χ (en unités de M_P) couplé à la trace de la matière,
 A(χ) = exp(κ χ^2/2) ; équation (repère d'Einstein, N = ln a, 3 - χ'^2 ≈ 3) :
   χ'' + (3/2)(1 - w_tot) χ' + 3 (ρ_m/ρ_tot)... plus précisément  (2/3)χ'' + (1-w)χ' = -(1-3w) κ χ
@@ -22,5 +23,5 @@ for k in [0.1,1,3,10,30,100]:
     zz=np.linspace(0,1,200); env=max(abs(x(z)) for z in zz)/abs(d_rec)
     res[k]=dict(ratio_z089=r089,ratio_z0=r0,env_z_lt1=env,derive_par_an=drift)
     print('κ=%5g  δ(0.89)/δ(1100)=%.2e  δ(0)/δ(1100)=%.2e  max_{z<1}=%.2e  => δ(0.89)=%.1e (borne 1.6e-7*)  dérive=%.1e /an (borne 1.1e-16)'%(k,r089,r0,env,0.008*r089,drift))
-json.dump(res,open('/tmp/ev/dp_attractor.json','w'),indent=1)
+json.dump(res,open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'dp_attractor.json'),'w'),indent=1)
 print('(*) Bagdonaite et al. 2014 : Δμ/μ = (-1.0 ± 1.3)e-7 ; on prend |Δμ/μ| < ~3e-7 à 2σ, δm_e/m_e ≈ Δμ/μ')
