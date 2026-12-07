@@ -1,0 +1,123 @@
+--- background.c.orig	2026-12-06 16:33:56.634017693 +0000
++++ background.c	2026-12-06 18:04:26.363961951 +0000
+@@ -600,10 +600,36 @@
+       only place where the Friedmann equation is assumed. Remember
+       that densities are all expressed in units of \f$ [3c^2/8\pi G] \f$, ie
+       \f$ \rho_{class} = [8 \pi G \rho_{physical} / 3 c^2]\f$ */
+-  pvecback[pba->index_bg_H] = sqrt(rho_tot-pba->K/a/a);
+-
+-  /** - compute derivative of H with respect to conformal time */
+-  pvecback[pba->index_bg_H_prime] = - (3./2.) * (rho_tot + p_tot) * a + pba->K/a;
++  /* VARG: G(z)/G0 = 1/(1 - delta*S(a)), S = on(z<zon) * off(z>zt) ; env VARG_DELTA, VARG_ZT, VARG_W */
++  {
++    static int varg_init=0; static double vd=0., vzt=400., vw=0.5, vzon=1.e5, vwon=1.0;
++    if (varg_init==0) { char *e;
++      if ((e=getenv("VARG_DELTA"))) vd=atof(e); if ((e=getenv("VARG_ZT"))) vzt=atof(e);
++      if ((e=getenv("VARG_W"))) vw=atof(e); varg_init=1; }
++    if (vd != 0.) {
++      double x=-log(a), x1=log(1.+vzt), x2=log(1.+vzon);
++      double s1=0.5*(1.+tanh((x-x1)/vw)), s2=1.-0.5*(1.+tanh((x-x2)/vwon));
++      double S=s1*s2;
++      double ds1=0.5/vw/pow(cosh((x-x1)/vw),2), ds2=-0.5/vwon/pow(cosh((x-x2)/vwon),2);
++      double dSdx=ds1*s2+s1*ds2;           /* dS/dx, x=-ln a */
++      double Gf=1./(1.-vd*S);
++      double gp=-(vd*Gf)*dSdx;             /* dlnG/dlna = -dlnG/dx = -(vd*Gf)*dS/dx */
++      int n;
++      pvecback[pba->index_bg_rho_g]*=Gf; pvecback[pba->index_bg_rho_b]*=Gf;
++      if (pba->has_cdm == _TRUE_) pvecback[pba->index_bg_rho_cdm]*=Gf;
++      if (pba->has_lambda == _TRUE_) pvecback[pba->index_bg_rho_lambda]*=Gf;
++      if (pba->has_fld == _TRUE_) pvecback[pba->index_bg_rho_fld]*=Gf;
++      if (pba->has_ur == _TRUE_) pvecback[pba->index_bg_rho_ur]*=Gf;
++      if (pba->has_ncdm == _TRUE_) for (n=0;n<pba->N_ncdm;n++) {
++        pvecback[pba->index_bg_rho_ncdm1+n]*=Gf; pvecback[pba->index_bg_p_ncdm1+n]*=Gf; pvecback[pba->index_bg_pseudo_p_ncdm1+n]*=Gf; }
++      rho_tot*=Gf; p_tot*=Gf; rho_r*=Gf; rho_m*=Gf; dp_dloga=dp_dloga*Gf+gp*p_tot;
++      pvecback[pba->index_bg_H] = sqrt(rho_tot-pba->K/a/a);
++      pvecback[pba->index_bg_H_prime] = - (3./2.) * (rho_tot + p_tot) * a + pba->K/a + 0.5*a*rho_tot*gp;
++    } else {
++      pvecback[pba->index_bg_H] = sqrt(rho_tot-pba->K/a/a);
++      pvecback[pba->index_bg_H_prime] = - (3./2.) * (rho_tot + p_tot) * a + pba->K/a;
++    }
++  }
+ 
+   /* Total energy density*/
+   pvecback[pba->index_bg_rho_tot] = rho_tot;
+@@ -802,6 +828,23 @@
+     break;
+ 
+   case varconst_instant:
++    {
++      /* VARME: m_e - 1 = (me_* - 1) * [X(z)/X(1090)]^n, X = max(0, 3 w_tot) = max(0, 1 - 10 I) ; env VARME_N */
++      static int vm_init=0; static double vn=0.;
++      if (vm_init==0) { char *e; if ((e=getenv("VARME_N"))) vn=atof(e); vm_init=1; }
++      if (vn > 0.) {
++        double orad = pba->Omega0_g + pba->Omega0_ur + pba->Omega0_ncdm_tot;
++        double omat = pba->Omega0_b + pba->Omega0_cdm;
++        double olam = 1. - orad - omat - pba->Omega0_k;
++        double zz[2]={z,1090.}, X[2]; int i;
++        for (i=0;i<2;i++){ double a1=1.+zz[i];
++          double rr=orad*pow(a1,4), rm=omat*pow(a1,3);
++          double w=(rr/3.-olam)/(rr+rm+olam); X[i]= (w>0.? 3.*w : 0.); }
++        *alpha = 1.;
++        *me = 1. + (pba->varconst_me - 1.)*pow(X[0]/X[1], vn);
++        break;
++      }
++    }
+     if (z>pba->varconst_transition_redshift){
+       *alpha = pba->varconst_alpha;
+       *me = pba->varconst_me;
+--- perturbations.c.orig	2026-12-06 16:34:25.979066754 +0000
++++ perturbations.c	2026-12-06 16:34:25.988984304 +0000
+@@ -5757,7 +5757,7 @@
+             for (l=0; l<=2; l++){
+               ppv->y[ppv->index_pt_psi0_ncdm1+ncdm_l_size*n_ncdm+l] = 0.0;
+             }
+-            factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++            factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(ppw->pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+             for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q++){
+               // Integrate over distributions:
+               q = pba->q_ncdm[n_ncdm][index_q];
+@@ -8121,7 +8121,7 @@
+           rho_plus_p_theta_ncdm = 0.0;
+           rho_plus_p_shear_ncdm = 0.0;
+           delta_p_ncdm = 0.0;
+-          factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++          factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(ppw->pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+ 
+           for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q ++) {
+ 
+@@ -8438,7 +8438,7 @@
+ 
+         pincdm = 0.;
+ 
+-        factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++        factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(ppw->pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+ 
+         for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q ++) {
+ 
+@@ -8541,7 +8541,7 @@
+ 
+         gwncdm = 0.;
+ 
+-        factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++        factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(ppw->pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+ 
+         for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q ++) {
+ 
+@@ -9735,7 +9735,7 @@
+           rho_plus_p_theta_ncdm = 0.0;
+           rho_plus_p_shear_ncdm = 0.0;
+           delta_p_ncdm = 0.0;
+-          factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++          factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+ 
+           for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q ++) {
+ 
+@@ -10297,7 +10297,7 @@
+         rho_plus_p_theta_ncdm = 0.0;
+         rho_plus_p_shear_ncdm = 0.0;
+         delta_p_ncdm = 0.0;
+-        factor = pba->factor_ncdm[n_ncdm]/pow(a,4);
++        factor = pba->factor_ncdm[n_ncdm]/pow(a,4)*(pvecback[pba->index_bg_rho_g]*pow(a,4)/pba->Omega0_g/pba->H0/pba->H0);
+ 
+         for (index_q=0; index_q < ppw->pv->q_size_ncdm[n_ncdm]; index_q ++) {
+ 

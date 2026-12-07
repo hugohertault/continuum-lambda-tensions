@@ -1,0 +1,10 @@
+{
+ "EDE n=3 zc=1500": 0.04,
+ "EDE n=3 zc=3500": 0.05,
+ "EDE n=3 zc=8000": 0.046,
+ "EDE w->1 (n infini, ~AdS-EDE sans puits) zc=1500": 0.024,
+ "EDE w->1 (n infini, ~AdS-EDE sans puits) zc=3500": 0.028000000000000004,
+ "EDE w->1 (n infini, ~AdS-EDE sans puits) zc=8000": 0.024,
+ "puits mimetique s=0.3 zc=2000: dw critique": 0.012,
+ "puits mimetique s=0.3 zc=5000: dw critique": 0.017
+}

@@ -1,0 +1,69 @@
+--- source/background.c.bak_crea	2026-12-07 09:55:06.725081659 +0000
++++ source/background.c	2026-12-07 09:55:06.739981000 +0000
+@@ -387,6 +387,28 @@
+  * @return the error status
+  */
+ 
++
++/* VCREA: poussière créée par le potentiel mimétique V après la recombinaison.
++   eps a^3 = omc0 * (1+C(a))/(1+D), C = D*sig((ln a + ln(1+zt))/s) ; V(a) = ∫_{ln a}^0 omc0 C'/(1+D) e^{-3x} dx ; V(1)=0.
++   env VCREA_D, VCREA_ZT, VCREA_S */
++static int vcrea_init=0; static double vcD=0., vcZT=300., vcS=0.5;
++#define VCN 40001
++static double vc_lna[VCN], vc_V[VCN];
++static void vcrea_setup(void){ char *e; int i; double x0=-18., dx=18./(VCN-1.), acc=0.;
++  if ((e=getenv("VCREA_D"))) vcD=atof(e); if ((e=getenv("VCREA_ZT"))) vcZT=atof(e); if ((e=getenv("VCREA_S"))) vcS=atof(e);
++  for (i=0;i<VCN;i++) vc_lna[i]=x0+i*dx;
++  vc_V[VCN-1]=0.;
++  for (i=VCN-2;i>=0;i--){ double xm=0.5*(vc_lna[i]+vc_lna[i+1]); double u=(xm+log(1.+vcZT))/vcS;
++    double dC=vcD*0.5/vcS/pow(cosh(u),2)/(1.+vcD); acc+=dC*exp(-3.*xm)*dx; vc_V[i]=acc; }
++  vcrea_init=1; }
++double vcrea_C(double a){ if(!vcrea_init) vcrea_setup(); if (vcD==0.) return 0.; return vcD*0.5*(1.+tanh((log(a)+log(1.+vcZT))/vcS)); }
++/* d ln(eps a^3)/d ln a */
++double vcrea_rate(double a){ if(!vcrea_init) vcrea_setup(); if (vcD==0.) return 0.; double u=(log(a)+log(1.+vcZT))/vcS;
++  return vcD*0.5/vcS/pow(cosh(u),2)/(1.+vcrea_C(a)); }
++/* V en unités de omc0*H0^2 */
++static double vcrea_V(double a){ double x=log(a); int i; double t; if(!vcrea_init) vcrea_setup(); if (vcD==0.) return 0.;
++  if (x<=vc_lna[0]) return vc_V[0]; if (x>=0.) return 0.; t=(x-vc_lna[0])/(vc_lna[1]-vc_lna[0]); i=(int)t; if(i>=VCN-1) return 0.; t-=i; return vc_V[i]*(1.-t)+vc_V[i+1]*t; }
++
+ int background_functions(
+                          struct background * pba,
+                          double a,
+@@ -455,10 +477,13 @@
+ 
+   /* cdm */
+   if (pba->has_cdm == _TRUE_) {
+-    pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0,2) / pow(a,3);
++    pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0,2) / pow(a,3) * (1.+vcrea_C(a))/(1.+vcD);
+     rho_tot += pvecback[pba->index_bg_rho_cdm];
+     p_tot += 0.;
+     rho_m += pvecback[pba->index_bg_rho_cdm];
++    if (vcD != 0.) { double Vv = pba->Omega0_cdm*pow(pba->H0,2)*vcrea_V(a);
++      double dVdl = -pba->Omega0_cdm*pow(pba->H0,2)*vcrea_rate(a)*(1.+vcrea_C(a))/(1.+vcD)/pow(a,3);
++      rho_tot += Vv; p_tot -= Vv; dp_dloga += -dVdl; }
+   }
+ 
+   /* idm */
+--- source/perturbations.c.bak_crea	2026-12-07 09:55:06.727296515 +0000
++++ source/perturbations.c	2026-12-07 09:55:34.360586644 +0000
+@@ -44,6 +44,11 @@
+  */
+ 
+ #include "perturbations.h"
++#ifdef __cplusplus
++extern "C" double vcrea_rate(double a);
++#else
++double vcrea_rate(double a);
++#endif
+ #include "parallel.h"
+ 
+ 
+@@ -11024,7 +11029,7 @@
+       /** - ----> synchronous gauge: cdm density only (velocity set to zero by definition of the gauge) */
+ 
+       if (ppt->gauge == synchronous) {
+-        dy[pv->index_pt_delta_cdm] = -metric_continuity; /* cdm density */
++        dy[pv->index_pt_delta_cdm] = -metric_continuity - a_prime_over_a*vcrea_rate(a)*y[pv->index_pt_delta_cdm]; /* cdm density (+ dilution par poussière créée sans δ) */
+       }
+     }
+ 

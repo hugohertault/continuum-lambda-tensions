@@ -1,0 +1,131 @@
+[
+ {
+  "model": "LCDM",
+  "max_dq_dlna": -0.0041290521003247704,
+  "z_at": 20.454579155290247,
+  "violates": false
+ },
+ {
+  "model": "m_e variable (H inchange)",
+  "max_dq_dlna": -0.0041290521003247704,
+  "z_at": 20.454579155290247,
+  "violates": false
+ },
+ {
+  "model": "DeltaNeff=0.3",
+  "max_dq_dlna": -0.0042518145355643355,
+  "z_at": 20.24956284557008,
+  "violates": false
+ },
+ {
+  "model": "EDE n=3 (f=0.10, zc=3500)",
+  "max_dq_dlna": 0.010901051455221022,
+  "z_at": 3009.5788064059634,
+  "violates": true
+ },
+ {
+  "model": "EDE n=3 (f=0.05)",
+  "max_dq_dlna": -0.004185272133781837,
+  "z_at": 20.281880487593085,
+  "violates": false
+ },
+ {
+  "model": "EDE n=3 (f=0.02)",
+  "max_dq_dlna": -0.004150934464178135,
+  "z_at": 20.387991360563085,
+  "violates": false
+ },
+ {
+  "model": "EDE cinetique w->1 (type AdS-EDE)",
+  "max_dq_dlna": 0.1177830518099654,
+  "z_at": 3385.6475362305714,
+  "violates": true
+ },
+ {
+  "model": "puits mimetique dw=0.04 zc=2000",
+  "max_dq_dlna": 0.27598006607513526,
+  "z_at": 2352.9107918844234,
+  "violates": true
+ },
+ {
+  "model": "puits mimetique dw=0.01 zc=5000",
+  "max_dq_dlna": -0.0041290521003247704,
+  "z_at": 20.454579155290247,
+  "violates": false
+ },
+ {
+  "model": "puits mimetique dw=0.002 zc=5000",
+  "max_dq_dlna": -0.0041290521003247704,
+  "z_at": 20.454579155290247,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.018 zt=400 w=0.25",
+  "max_dq_dlna": 0.002612454139125475,
+  "z_at": 467.1877000682931,
+  "violates": true
+ },
+ {
+  "model": "G variable profil B delta=0.018 zt=400 w=0.5",
+  "max_dq_dlna": -0.0041302370655103005,
+  "z_at": 20.43087977727611,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.018 zt=400 w=1.0",
+  "max_dq_dlna": -0.004229221191053512,
+  "z_at": 20.095994327111914,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.018 zt=400 w=2.0",
+  "max_dq_dlna": -0.004515587876085192,
+  "z_at": 19.956560235320545,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.018 zt=400 w=3.0",
+  "max_dq_dlna": -0.004457340233784635,
+  "z_at": 20.24369218547219,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.029 zt=400 w=0.25",
+  "max_dq_dlna": 0.037185905526712304,
+  "z_at": 469.42457367516084,
+  "violates": true
+ },
+ {
+  "model": "G variable profil B delta=0.029 zt=400 w=0.5",
+  "max_dq_dlna": -0.004130948045258265,
+  "z_at": 20.447170285709408,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.029 zt=400 w=1.0",
+  "max_dq_dlna": -0.0042889961223409045,
+  "z_at": 19.93630324148098,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.029 zt=400 w=2.0",
+  "max_dq_dlna": -0.0047488944351243845,
+  "z_at": 19.640489851790726,
+  "violates": false
+ },
+ {
+  "model": "G variable profil B delta=0.029 zt=400 w=3.0",
+  "max_dq_dlna": -0.004659126707792893,
+  "z_at": 20.168983285107377,
+  "violates": false
+ },
+ {
+  "model": "G profil B delta=0.018: largeur minimale permise w=0.50"
+ },
+ {
+  "model": "G profil B delta=0.029: largeur minimale permise w=0.50"
+ },
+ {
+  "model": "G profil B delta=0.05: largeur minimale permise w=0.50"
+ }
+]

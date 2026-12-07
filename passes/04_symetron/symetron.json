@@ -1,0 +1,62 @@
+{
+ "contrainte_ordre1": "2*Phi(t, x) - 2*Derivative(dphi(t, x), t)",
+ "equation_dphi": "d(dphi)/dt = Phi  (aucune dépendance en V_eff, V_eff'' ou rho)",
+ "masse_symetron_ordinaire": "3*lambda_s*p**2 - mu**2 + rho/M**2",
+ "ou_entre_Veff": "d eps/dt + 3H eps = -dV/dt - rho_m dA/dt : échange d'énergie, pas de masse",
+ "contraste_phi": {
+  "surface de la Terre": 7e-10,
+  "Soleil a 1 UA": 1e-08,
+  "Voie lactee (Soleil)": 1e-06,
+  "centre d amas": 1e-05,
+  "vide cosmique": -1e-05
+ },
+ "contraste_requis_symetron": 1.0,
+ "deficit": 99999.99999999999,
+ "H0_par_an": 6.893025158519125e-11,
+ "beta_eff_max": 0.002176112759643917,
+ "fraction_masse_baryons_vers_poussiere_par_temps_Hubble": 0.002176112759643917,
+ "f_box_phi_regimes": {
+  "-0.5": {
+   "cinetique": 7.0,
+   "cs2": -0.14285714285714285,
+   "diagnostic": "sain / gradient instable"
+  },
+  "-0.001": {
+   "cinetique": 2003.0,
+   "cs2": -0.0004992511233150274,
+   "diagnostic": "sain / gradient instable"
+  },
+  "1e-10": {
+   "cinetique": -19999999997.0,
+   "cs2": 5.00000000075e-11,
+   "diagnostic": "ghost / gradient stable"
+  },
+  "0.001": {
+   "cinetique": -1997.0,
+   "cs2": 0.0005007511266900351,
+   "diagnostic": "ghost / gradient stable"
+  },
+  "0.5": {
+   "cinetique": -1.0,
+   "cs2": 1.0,
+   "diagnostic": "ghost / gradient stable"
+  },
+  "1.0": {
+   "cinetique": 1.0,
+   "cs2": -1.0,
+   "diagnostic": "sain / gradient instable"
+  }
+ },
+ "cs_max_vide": {
+  "1 Mpc^-1 (amas)": 0.0002248222001635545,
+  "1 kpc^-1 (galaxies)": 2.248222001635545e-07,
+  "1 pc^-1": 2.2482220016355453e-10,
+  "1 UA^-1": 1.0913699037065752e-15
+ },
+ "cs_max_vide_kms": {
+  "1 Mpc^-1 (amas)": 67.4,
+  "1 kpc^-1 (galaxies)": 0.0674,
+  "1 pc^-1": 6.740000000000001e-05,
+  "1 UA^-1": 3.271844660194175e-10
+ }
+}
