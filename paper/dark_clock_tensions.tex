@@ -1,0 +1,1134 @@
+%% The dark clock and the cosmological tensions.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\tcbset{colback=blue!3!white,colframe=blue!45!black,fonttitle=\bfseries,boxrule=0.6pt,arc=1mm,left=6pt,right=6pt}
+\graphicspath{{./}}
+\emergencystretch=3em
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\repo}{\url{https://github.com/hugohertault/continuum-lambda-tensions}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Tr}{T^{\mu}{}_{\mu}}
+\newcommand{\wt}{w_{\rm tot}}
+\newcommand{\Hz}{H_0}
+\newcommand{\kms}{\,\mathrm{km\,s^{-1}\,Mpc^{-1}}}
+\newcommand{\me}{m_e}
+\newcommand{\ds}{\delta_*}
+\newcommand{\LCDM}{\Lambda\mathrm{CDM}}
+
+\begin{document}
+\thispagestyle{empty}
+{\noindent\LARGE\bfseries The dark clock and the cosmological tensions: a second law, an electron mass that follows the
+entanglement of the horizon, and a ceiling on $H_0$\par}\vspace{1.1em}
+{\noindent\large Hugo Hertault\par}\vspace{0.3em}
+{\noindent\small\itshape Independent researcher\par}\vspace{1.2em}
+{\let\thefootnote\relax\footnotetext{\scriptsize E-mail: hugohertault@yahoo.fr}}
+
+\noindent\textbf{Abstract.}
+The dark clock is the mimetic conformal mode of the metric, $\varphi=t$, whose constraint force is a cold dust and whose
+potential $V(t)$ is a dynamical dark energy; an entanglement trace law closes it, $I=(1-3\wt)/10$, where $I$ is the
+entanglement saturation of the Hubble diamond, and a second law $\dd I/\dd t\ge0$ makes it testable. We ask what this closed
+framework can do for the Hubble and $S_8$ tensions. Twenty mechanisms were tested, with distance priors and then with full
+Boltzmann computations (patched CLASS) against Planck, ACT DR6, SPT-3G D1, Planck PR4 and SPT-3G CMB lensing, DESI DR2 BAO
+and Pantheon+. Three structural results organise the answer. (i) Since $I=(1-q)/5$ on the Hubble diamond, the second law
+says that the deceleration parameter never increases; this forbids early dark energy above a fraction $f\simeq0.04$--$0.05$
+($0.025$ for kinetic phases), well below the $f\simeq0.09$ that the data require for $H_0\approx71$. (ii) Because $\delta V=0$
+on the clock slices, any exchange between $V$ and the dust changes the background but not the density contrast: a negative
+well that raises $H_0$ raises $S_8$ with it, and the full CMB rejects it ($\Delta\chi^2=+47$ at $\Delta\omega=0.01$ for
+$H_0=68.5$). (iii) $I$ has no sub-horizon fluctuations and $\partial V$ is parallel to the clock flow, which excludes local
+couplings, screening and dark momentum exchange. Varying $G$, created dust, curvature and every late modification fail
+as well. One mechanism survives: an electron mass that follows the saturation,
+$m_e=m_{e0}[1+\delta_*(X/X_*)^{1/2}]$ with $X=\max(0,3\wt)$. Its form is fixed by the framework: it switches off exactly when
+$\wt=0$, at $z=11.3$, so that quasar and atomic-clock bounds are satisfied identically, and it is $2.03$ times larger at
+nucleosynthesis than at recombination. An emulated and importance-validated MCMC gives $H_0=68.97\pm0.57\kms$ and
+$\delta_*=(0.53\pm0.35)\%$, reducing the tension with SH0ES from $4.5\sigma$ to $3.4\sigma$; even with the SH0ES prior
+$H_0$ stays below $70$. With the DESI preference for evolving dark energy ($w_0=-0.85\pm0.06$, $w_a=-0.54\pm0.22$) the
+electron-mass shift is absorbed and $H_0=67.7\pm0.7$. The amplitude $\delta_*$ is not derived: the change of the electron
+zero-point energy would be converted by the mimetic sector into dust $\sim10^{20}$ times the ambient density, and we state
+this as the open problem. The framework predicts $H_0\lesssim70$, $f_{\rm EDE}\lesssim0.05$, a primordial helium abundance
+slightly above standard with $\delta m_e^{\rm BBN}\simeq2\,\delta m_e^{\rm rec}$, no variation of $m_e$ after $z=11.3$, and that
+early-time solutions and evolving dark energy do not add up. All codes, patches, chains and figures are public.
+
+\vspace{0.6em}
+\noindent\textbf{Keywords:} mimetic gravity, Hubble tension, $S_8$, varying electron mass, early dark energy, entanglement
+entropy, second law, DESI
+\vspace{1.0em}\hrule\vspace{1.4em}
+
+\tableofcontents
+\vspace{1em}\hrule\vspace{1em}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+%=====================================================================
+
+The Hubble tension has not weakened. The local distance network gives $H_0=73.50\pm0.81\kms$~\cite{H0DN2025}, SH0ES with
+JWST $73.49\pm0.93$~\cite{Riess2025}, while the combined CMB of Planck, ACT and SPT-3G gives $67.19\pm0.38$ in
+$\LCDM$~\cite{SPT3GD1}. Only the TRGB calibration of the CCHP, $70.4\pm1.8$~\cite{CCHP2024}, and time-delay
+lenses~\cite{TDCOSMO2025} sit in between. On the theory side no extension has emerged: after DESI DR2~\cite{DESI2025} late
+modifications are capped near $69$ by the inverse distance ladder, early dark energy (EDE) reduces the tension to about
+$2$--$2.6\sigma$~\cite{EDE2025,SPTAEDE2025}, a varying electron mass to $3.4\sigma$~\cite{me2025a}, and every early solution
+runs into the same bottleneck between $H_0$ and $\Omega_m$ that caps $H_0$ near $69.5$~\cite{me2026free,DeusexH0}. The $S_8$
+tension, on the other hand, has largely receded: KiDS-Legacy finds $0.815$~\cite{KiDS2025}, consistent with the CMB, and
+DES Y6 sits at $2.6\sigma$~\cite{DESY6,S8review2026}.
+
+This paper asks what a specific and very constrained framework can say about these tensions. The \emph{dark
+clock}~\cite{darkclock} is the mimetic field~\cite{CM2013,CMV2014}, $g^{\mu\nu}\partial_\mu\varphi\,\partial_\nu\varphi=-1$,
+read as the conformal mode of the metric promoted to a physical variable. Its constraint force is a pressureless dust and its
+potential $V(\varphi)=V(t)$ a dark energy that exchanges energy with the dust; it reproduces the DESI DR2 expansion history
+without a phantom phase, but leaves $V(t)$ free. Two companion papers fix this freedom. The first~\cite{paperI} derives, from
+the stationarity of the modular free energy of causal diamonds under dilatations, a law for the trace of Einstein's
+equations; the second~\cite{paperII} applies it to the Hubble diamond, where it reads $I=(1-3\wt)/10$ with $I$ the
+entanglement saturation of the horizon, closes the dark clock, and proposes a second law $\dd I/\dd t\ge0$, which is
+compatible with DESI DR2, Pantheon+ and Planck.
+
+A framework with so few free functions is a good test bench: it cannot accommodate everything, and its failures are
+informative. In the first paper~\cite{darkclock} a free late potential was capped at $H_0=69.2$, an early bump returned its
+energy to the dust, and a negative well, an analogue of anti-de~Sitter EDE, was rejected by the full CMB. Here we complete the
+programme with the closure and the second law, and with the most recent CMB data. We tested twenty directions in five
+passes, first with compressed CMB likelihoods, then with full Boltzmann computations, and finally with an emulated Monte Carlo
+analysis on P-ACT, SPT-3G D1, Planck PR4 and SPT-3G lensing, DESI DR2 and Pantheon+. All of them are documented in a public
+repository~\cite{repo}, with their codes, CLASS patches, chains, and a log of every pass.
+
+\begin{tcolorbox}[title=Main results]
+\begin{enumerate}
+\item \textbf{Second law = non-increasing deceleration.} On the Hubble diamond $I=(1-q)/5$, so $\dd I/\dd t\ge0
+\Leftrightarrow\dd q/\dd t\le0$. This bounds early dark energy to $f\lesssim0.04$--$0.05$ (kinetic phases: $f\lesssim0.025$),
+half of what $H_0\approx71$ requires (Sec.~\ref{sec:secondlaw}).
+\item \textbf{$H_0$--$S_8$ lock.} $\delta V=0$ on the clock slices: energy exchange between $V$ and the dust moves the
+background, not the density contrast. A well raises $H_0$ and $S_8$ together, a bump lowers both (Sec.~\ref{sec:lock}).
+\item \textbf{Global only.} $I$ has no sub-horizon fluctuations and $\partial_\mu V\parallel u_\mu$: no local coupling, no
+screening, no dark scattering (Sec.~\ref{sec:global}).
+\item \textbf{One survivor.} $m_e\propto1+\delta_*(X/X_*)^{1/2}$, $X=\max(0,3\wt)$: automatic switch-off at $z=11.3$, BBN shift
+$2.03\,\delta_*$. MCMC: $H_0=68.97\pm0.57$, $\delta_*=(0.53\pm0.35)\%$, tension $4.5\sigma\to3.4\sigma$
+(Secs.~\ref{sec:me}--\ref{sec:mcmc}).
+\item \textbf{Ceiling and competition.} $H_0\le70$ even with SH0ES; evolving dark energy absorbs the electron-mass shift.
+\item \textbf{Open problem.} $\delta_*$ is not derived; the electron zero-point energy would become mimetic dust
+$\sim10^{20}$ times the ambient density (Sec.~\ref{sec:deltastar}).
+\end{enumerate}
+\end{tcolorbox}
+
+\paragraph{What is known and what is new.} The mimetic construction, the exchange between $V$ and the dust, and the
+cosmology of a varying electron mass~\cite{HartChluba2020,Sekiguchi2021,me2025a,me2025b} are known. A varying $m_e$ is among
+the best single-parameter extensions for $H_0$, and its post-DESI ceiling has been discussed~\cite{me2025c,me2026free}. New here
+are: the reading of the second law as a statement on $q(t)$ and the resulting bound on EDE; the $H_0$--$S_8$ lock as a
+consequence of $\delta V=0$, confirmed in CLASS; a form of $m_e(t)$ that is not tuned by hand, with a predicted switch-off
+redshift and a predicted BBN-to-recombination ratio; its confrontation with the current CMB combination including SPT-3G
+lensing; a systematic exclusion map of the other mechanisms within one framework; and the explicit statement that, in a
+mimetic theory, a time-dependent zero-point energy is converted into dust, which turns the usual silence on this point into a
+quantitative obstruction.
+
+\paragraph{Outline.} Section~\ref{sec:framework} recalls the closed dark clock and lists its structural constraints.
+Section~\ref{sec:data} describes the data, the Boltzmann implementation and the inference. Section~\ref{sec:structural}
+derives the three structural results. Section~\ref{sec:excluded} reviews the mechanisms that fail. Section~\ref{sec:me}
+introduces the electron mass that follows $I$ and Sec.~\ref{sec:mcmc} gives its posterior. Section~\ref{sec:deltastar}
+discusses its amplitude. Section~\ref{sec:predictions} collects the predictions, Sec.~\ref{sec:discussion} discusses the
+results and their limits. Appendix~\ref{app:log} lists the twenty directions, appendices~\ref{app:class}
+and~\ref{app:like} describe the implementation, and appendix~\ref{app:repro} the reproduction.
+
+%=====================================================================
+\section{The closed dark clock}
+\label{sec:framework}
+%=====================================================================
+
+\subsection{Action and background}
+
+The action is~\cite{darkclock}
+\begin{equation}
+S=\int\dd^4x\sqrt{-g}\,\Bigl[\frac{R}{16\pi G}+\lambda\bigl(g^{\mu\nu}\partial_\mu\varphi\partial_\nu\varphi+1\bigr)-V(\varphi)\Bigr]+S_{\rm m}.
+\label{eq:action}
+\end{equation}
+Writing $g_{\mu\nu}=P\,\tilde g_{\mu\nu}$ with $P=-\tilde g^{\mu\nu}\partial_\mu\varphi\partial_\nu\varphi$ makes the theory
+Weyl invariant in $\tilde g$: the conformal factor of the physical metric is carried by
+$\varphi$~\cite{CM2013,Golovnev2014,Barvinsky2014}. The constraint gives $\varphi=t$, the proper time of the congruence
+$u_\mu=-\partial_\mu\varphi$, and the trace equation determines the constraint force $\varepsilon=-2\lambda$, a dust. On a
+flat FLRW background,
+\begin{equation}
+\rho_\varphi=\varepsilon+V,\qquad p_\varphi=-V,\qquad \dot\varepsilon+3H\varepsilon=-\dot V .
+\label{eq:mim}
+\end{equation}
+A decreasing $V$ feeds the dust, an increasing $V$ drains it. The sum $\varepsilon+V$ obeys
+$\dd(\varepsilon+V)/\dd\ln a=-3\varepsilon$: the potential redistributes energy inside the dark sector but never adds any.
+Since $\varepsilon\ge0$, the fluid has $w_\varphi\in[-1,0]$ as long as $V\ge0$.
+
+\subsection{Perturbations: $\delta V=0$ on the clock slices}
+\label{sec:pert}
+
+In synchronous gauge comoving with the clock, the slices $\varphi=\mathrm{const}$ are the constant-time slices. Since $V$
+depends on $\varphi$ alone, $\delta V=0$ and $\delta p_\varphi=0$ on these slices. The dust has $c_s=0$ and the conservation
+$\nabla_\mu(\varepsilon u^\mu)=-V'(\varphi)$ gives, for the absolute perturbation,
+\begin{equation}
+\bigl(\delta\varepsilon\,a^3\bigr)^{\boldsymbol\cdot}=-\varepsilon a^3\,\delta\theta ,
+\label{eq:pert}
+\end{equation}
+where $\delta\theta$ is the perturbed expansion of the congruence. The exchange with $V$ changes $\varepsilon a^3$ but not
+$\delta\varepsilon\,a^3$ directly; it acts only through the metric. This is the origin of the lock of Sec.~\ref{sec:lock}.
+Moreover $\partial_\mu V=V'\partial_\mu\varphi\propto u_\mu$: the potential can add or remove energy from the dust in its rest
+frame, but it cannot exchange momentum with it.
+
+\subsection{The trace law and the saturation of the Hubble diamond}
+
+The trace law of Ref.~\cite{paperI} relates the entanglement entropy of a causal diamond to the trace of the stress tensor.
+On the diamond of radius $\ell=1/H$ it reads, in geometric form~\cite{paperI},
+\begin{equation}
+I=\frac{R\,\ell^2}{2(D^2-1)}=\frac{R}{30H^2}\qquad(D=4),
+\label{eq:Igeom}
+\end{equation}
+where $I$ is the fraction of the Bekenstein--Hawking entropy of the horizon carried by entanglement. With
+$R=6(\dot H+2H^2)$ and the deceleration parameter $q=-1-\dot H/H^2$,
+\begin{equation}
+\boxed{\;I=\frac{1-q}{5}=\frac{1-3\wt}{10}\;}
+\label{eq:Iq}
+\end{equation}
+(\code{passes/05\_mecanismes\_mcmc/q\_law.py}). The second form is the closure of Ref.~\cite{paperII}; the first does not
+depend on how $\rho$ and $p$ are counted and applies to any $H(t)$, including theories in which $G$ varies. The saturation
+vanishes in the radiation era, equals $I_m=1/10$ in the matter era and tends to $2/5$ in de Sitter (Fig.~\ref{fig:I}a). The
+closure fixes the potential once $I(t)$ is known~\cite{paperII},
+\begin{equation}
+V(t)=\frac{10\,I(t)\,\rho_{\rm tot}(t)-\rho_b(t)-\varepsilon(t)}{4}.
+\end{equation}
+
+\begin{conjecture}[Second law of saturation~\cite{paperII}]
+$\dd I/\dd t\ge0$. By Eq.~\eqref{eq:Iq} this is equivalent to $\dd q/\dd t\le0$: \emph{the deceleration parameter never
+increases.}
+\end{conjecture}
+
+In $\LCDM$ the law holds with margin: $q$ goes from $1$ to $1/2$ to $-1$ and $\dd q/\dd\ln a\le-0.004$ everywhere in the past.
+Against DESI DR2, Pantheon+ and Planck distance priors with a free dark-energy density, it costs $\Delta\chi^2=0.12$ and
+predicts that the present thawing of dark energy stops~\cite{paperII}.
+
+\subsection{Structural constraints}
+\label{sec:constraints}
+
+Any mechanism for the tensions that belongs to the closed dark clock must satisfy four conditions.
+\begin{enumerate}
+\item[C1] \emph{Clock.} $\varphi=t$, $V=V(t)$; hence $\delta V=0$ on the clock slices and $\partial V\parallel u$
+(Sec.~\ref{sec:pert}).
+\item[C2] \emph{Second law.} $q(t)$ non-increasing.
+\item[C3] \emph{Horizon scale.} The entanglement equilibrium exists only for diamonds of the size of the cosmological
+horizon, $\ell_{\rm eq}^2=(2+2/D)L_{\rm dS}^2$~\cite{paperI}. $I$ is one number per cosmic time, without sub-horizon
+fluctuations.
+\item[C4] \emph{Closure.} Any dependence on $I$ is a dependence on the global $\wt$, hence a known function of redshift once the
+background is fixed.
+\end{enumerate}
+Couplings of the clock to the Standard Model, such as a Yukawa or Higgs-portal coupling $g(\varphi)$, are not excluded by
+these conditions; they become functions of cosmic time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_saturation_me.pdf}
+\caption{(a) Saturation of the Hubble diamond, Eq.~\eqref{eq:Iq}, for a Planck-like $\LCDM$ background. (b) Profile of the
+electron mass that follows the saturation, Eq.~\eqref{eq:me}, normalised at recombination, for the two exponents
+discussed in Sec.~\ref{sec:me}. The shift vanishes identically below $z=11.3$, where $\wt=0$.}
+\label{fig:I}
+\end{figure}
+
+%=====================================================================
+\section{Data and method}
+\label{sec:data}
+%=====================================================================
+
+The analysis was carried out in five passes of increasing fidelity. We describe the likelihoods, the Boltzmann
+implementation and the inference.
+
+\subsection{Likelihoods}
+\label{sec:like}
+
+\paragraph{Level 0: distance priors.} The first pass used the Planck 2018 distance priors~\cite{ChenHuangWang2019} with DESI
+DR2 BAO~\cite{DESI2025} and Pantheon+ with $z>0.01$~\cite{Scolnic2022,Brout2022}, as in Refs.~\cite{darkclock,paperII}
+($\chi^2_{\LCDM}=1422.03$). For a varying $m_e$ we added $1+z_*\propto m_e$ and $1+z_{\rm drag}\propto m_e$; for a varying $G$
+an approximate CMB likelihood (acoustic angle, damping-to-acoustic ratio calibrated on Planck, $\omega_b$ and $\omega_c$ at
+recombination). These compressed likelihoods are useful for late-time physics but overestimate every early solution, as
+shown below.
+
+\paragraph{Level 1: Planck-lite.} Planck 2018 plik-lite TTTEEE~\cite{Planck2018,PrinceDunkley2019}, two low-$\ell$ TT bins, a
+prior $\tau=0.0544\pm0.0073$ in place of low-$\ell$ EE, DESI DR2 BAO and Pantheon+ with $M$ marginalised
+(\code{classlike2.py}). $\LCDM$ gives $\chi^2=2009.6$, $H_0=68.30$.
+
+\paragraph{Level 2: P-ACT.} ACT DR6 CMB-only~\cite{ACTDR6} (135 band powers, $\ell\ge600$, calibration and polarisation
+efficiency profiled) and Planck plik-lite cut at TT $\ell\le1000$ and TE/EE $\ell\le600$, as in the P-ACT combination of the
+collaboration, plus the low-$\ell$ TT bins, the $\tau$ prior, DESI DR2 and Pantheon+ (\code{classlike\_pact.py}). CLASS is
+run to $\ell=4000$ and a rescaled template extends the spectra to $\ell=8600$ (error $0.1$--$0.2$ on $\chi^2$, identical
+between models).
+
+\paragraph{Level 3: SPA + lensing.} Level 2 plus SPT-3G D1 T\&E~\cite{SPT3GD1} (``SPT-lite'', $T_{\rm cal}\sim
+N(1,0.0036)$ and $E_{\rm cal}$ profiled), the Planck PR4 lensing power spectrum~\cite{PR4lens} in its CMB-marginalised
+version, and the SPT-3G D1 lensing power spectrum~\cite{SPTlens} (GMV estimator, ``with CMB'' variant). Lensing is computed
+with HMcode~\cite{HMcode}: the linear spectrum is adequate for Planck PR4 ($L\le400$) but wrong by $20$--$50\%$ at the
+$L>1000$ measured by SPT, and the SPT lensing $\chi^2$ goes from $29$ (linear) to $13.9$ (HMcode) for 17 band powers. The ACT
+DR6 lensing data could not be retrieved in usable form; SPT-3G lensing replaces it. Appendix~\ref{app:like} describes
+the re-implementations, which do not use \code{cobaya} or \code{candl}.
+
+\paragraph{Priors.} SH0ES, $H_0=73.04\pm1.04$~\cite{Riess2022}, is added only in the chains or fits labelled ``with SH0ES''.
+For a varying electron mass we add the BBN constraint $m_e^{\rm BBN}/m_{e0}=0.998\pm0.014$ from the PRIMAT
+network~\cite{BBNme2026}, $\chi^2_{\rm BBN}=[(\delta_{\rm BBN}+0.002)/0.014]^2$, where $\delta_{\rm BBN}$ is the shift at
+nucleosynthesis predicted by the model.
+
+\subsection{Boltzmann implementation}
+
+All full computations use CLASS v3~\cite{CLASS1,CLASS2} with patches (appendix~\ref{app:class}). \code{class\_full.patch}
+adds three modules controlled by environment variables: a varying $G(z)$ (\code{VARG\_*}), the electron-mass profile of
+Sec.~\ref{sec:me} through \code{background\_varconst\_of\_z} (\code{VARME\_N}), and dust created by the potential after
+recombination (\code{VCREA\_*}). \code{class\_mim.patch}, a separate build, adds the mimetic fluid with a transient well or
+bump (\code{fluid\_equation\_of\_state = MIM}).
+
+\subsection{Inference}
+
+Levels 0--2 use best fits and profiles (Nelder--Mead, six $\LCDM$ parameters refitted at each point, precision $\pm0.3$ on
+$\chi^2$). Level 3 uses Monte Carlo sampling. A direct MCMC on CLASS ($\simeq10$\,s per point) would have taken several days
+per model; we used an emulator in four steps (\code{mcmc\_emu.py}, \code{post\_mcmc.py}):
+\begin{enumerate}
+\item \emph{Design}: $570$--$1150$ exact CLASS points depending on the dimension, in two rounds (a Gaussian around the best
+fit, then the estimated covariance).
+\item \emph{Emulator}: third-degree polynomial in the parameters for $\chi^2$, $H_0$, $S_8$ and $r_d$; the rms residual on
+$\chi^2$ is $0.03$--$0.11$.
+\item \emph{Sampling}: \code{emcee}~\cite{emcee} on the emulator, 32--36 walkers, $12\,000$ steps, autocorrelation times of
+75--110 steps.
+\item \emph{Validation}: for each chain, 160 posterior points are recomputed exactly with CLASS and reweighted by importance.
+The effective sample size is 158--160 out of 160 and the reweighted $H_0$ agree with the emulated ones to $0.05$.
+\end{enumerate}
+
+\paragraph{Tension metrics.} We quote the Gaussian tension $(73.04-\bar H_0)/\sqrt{\sigma^2+1.04^2}$ and the
+difference of maximum a posteriori $Q_{\rm DMAP}=\sqrt{\chi^2_{\min,\rm SH0ES}-\chi^2_{\min}}$~\cite{RaveriHu2019}. They agree
+within $0.07\sigma$ for every model.
+
+%=====================================================================
+\section{Three structural results}
+\label{sec:structural}
+%=====================================================================
+
+\subsection{The second law forbids early dark energy}
+\label{sec:secondlaw}
+
+Early dark energy shortens the sound horizon by adding energy before recombination that then disappears faster than radiation
+($w>1/3$)~\cite{Poulin2019}. While it disappears, $H$ decreases faster than it would otherwise, and $q$ rises. The rise is
+compensated by the natural fall of $q$ at matter--radiation equality as long as the effect is small. We computed $q(z)$ for
+the fluid EDE model, $\rho_{\rm EDE}=2\rho_c/[1+(a/a_c)^{3(1+w_n)}]$ with fraction $f$ at $z_c$, and searched for the largest
+$f$ that keeps $\dd q/\dd\ln a\le0$ for $z<10^5$ (\code{q\_crit.py}). Fig.~\ref{fig:second}a shows the mechanism and
+Table~\ref{tab:ede} the thresholds.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccl}
+\toprule
+Family & $z_c=1500$ & $3500$ & $8000$ & What the data require\\
+\midrule
+Axion-like EDE, $n=3$ ($w\to1/2$) & $f\le0.040$ & $f\le0.050$ & $f\le0.046$ & $f=0.09\pm0.03$, $H_0=71.0\pm1.1$~\cite{EDE2025}\\
+Kinetic phase $w\to1$ (AdS-EDE-like) & $f\le0.024$ & $f\le0.028$ & $f\le0.024$ & AdS-EDE: $f\sim0.1$, $H_0\approx72.8$~\cite{AdSEDE2025}\\
+Mimetic well, $s=0.3$ & --- & $\Delta\omega\le0.012^{\,a}$ & $\Delta\omega\le0.017^{\,b}$ & rejected by CLASS from $\Delta\omega=0.005$\\
+\bottomrule
+\end{tabular}}
+\caption{Largest early-dark-energy fraction allowed by the second law, $\dd q/\dd\ln a\le0$. $^a$\,$z_c=2000$;
+$^b$\,$z_c=5000$.}
+\label{tab:ede}
+\end{table}
+
+The gain in $H_0$ from EDE is roughly proportional to $f$. With $f\le0.05$ at most half of the gain survives, $H_0\approx69.5$.
+The second law and the EDE solution are therefore incompatible at the $1.5$--$2\sigma$ level with current data, and the law
+makes a sharp prediction: \emph{a detection of EDE with $f\gtrsim0.06$ would refute the closure}. SPT-3G D1 already gives
+$f<0.070$ from the three CMB experiments~\cite{SPTAEDE2025}; the full SPT-3G and Simons Observatory data will measure $f$ to
+$\pm0.01$--$0.02$.
+
+The law leaves other families open: extra radiation $\Delta N_{\rm eff}$ keeps $q$ monotone ($\dd q/\dd\ln a\le-0.004$ for
+$\Delta N_{\rm eff}=0.3$), and a varying $m_e$ or $\alpha$ does not change $H(t)$ at all. A varying $G$ is allowed if it
+returns slowly to its present value (width $\ge0.5$ in $\ln a$ for shifts up to $5\%$); a fast return violates the law. These
+are the directions explored in Sec.~\ref{sec:excluded} and~\ref{sec:me}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_second_law.pdf}
+\caption{The second law at work. (a) Deceleration parameter for $\LCDM$ and early dark energy with $z_c=3500$: the decay of
+EDE makes $q$ rise, which the law forbids above $f\simeq0.05$ ($n=3$) or $0.025$ (kinetic). (b) Largest amount of dust that
+the potential may release after recombination, as a fraction of $\omega_c$, for a transition at $z_t$ of width $s$ in $\ln a$
+(Sec.~\ref{sec:crea}). Band: what the $H_0$--$\Omega_m$ bottleneck would require.}
+\label{fig:second}
+\end{figure}
+
+\subsection{The $H_0$--$S_8$ lock}
+\label{sec:lock}
+
+The dark clock contains an analogue of anti-de~Sitter early dark energy~\cite{AdSEDE2025}. With a transient well $V<0$
+the pressure $p_\varphi=-V$ is positive and the dark sector dilutes faster than $a^{-3}$: dust present before the well
+disappears into the negative vacuum. We use the profile
+\begin{equation}
+\rho_{\rm dark}\,a^3=\omega_{c,\rm late}+\Delta\omega\,S(x),\qquad S=\tfrac12\bigl[1-\tanh\bigl((x-x_c)/s\bigr)\bigr],\quad x=\ln a,
+\end{equation}
+so that $p=-\Delta\omega\,a^{-3}S'/3>0$ and the sector dilutes as $a^{-3-2/s}$ after the well. With distance priors this
+reaches $H_0\approx73$ with $\chi^2$ better than $\LCDM$ by $2.4$. The background is not the whole story.
+
+\begin{proposition}[Lock]
+In the dark clock, any energy exchange between $V$ and the dust changes the background but not the absolute dust
+perturbation, Eq.~\eqref{eq:pert}. A transfer from dust to a well ($\Delta\omega>0$) multiplies the contrast
+$\delta=\delta\varepsilon/\varepsilon$ of every mode inside the horizon at $z_c$ by about
+$\omega_{\rm early}/\omega_{\rm late}$; a transfer from a bump to dust divides it. $H_0$ and $S_8$ move in the same direction.
+\end{proposition}
+
+The vanished dust leaves its potential wells behind. We tested this in CLASS with the MIM fluid (appendix~\ref{app:class}),
+with the Planck-lite likelihood and the six $\LCDM$ parameters refitted at each point (Table~\ref{tab:well}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Model (Planck-lite + DESI DR2 + Pantheon+) & $\Delta\omega$ & $\chi^2$ ($\Delta\chi^2$) & $H_0$ & $S_8$\\
+\midrule
+$\LCDM$ & --- & 2009.6 (0) & 68.30 & 0.812\\
+Well, $z_c=5000$ & 0.002 & 2008.7 ($-0.9$) & 68.38 & 0.823\\
+Well, $z_c=5000$ & 0.005 & 2017.0 ($+7.4$) & 68.32 & 0.843\\
+Well, $z_c=5000$ & 0.01 & 2056.3 ($+46.7$) & 68.46 & 0.879\\
+Well, $z_c=5000$ & 0.02 & 2231.8 ($+222$) & 68.48 & 0.947\\
+\midrule
+$\LCDM$ + SH0ES & --- & 2028.5 (0) & 68.70 & 0.804\\
+Well, $z_c=5000$, free, + SH0ES & 0.0015 & 2026.9 ($-1.6$) & 68.71 & 0.815\\
+Well, $z_c=2000$, free, + SH0ES & 0.0012 & 2025.8 ($-2.7$) & 68.89 & 0.811\\
+\midrule
+Bump $V>0$, $z_c=2\times10^4$ & $-0.003$ & 2011.1 ($+1.4$) & 68.30 & 0.805\\
+Bump $V>0$, $z_c=2\times10^4$ & $-0.006$ & 2012.8 ($+3.2$) & 68.27 & 0.799\\
+\bottomrule
+\end{tabular}
+\caption{Mimetic well and bump in full CLASS ($s=0.3$; \code{passes/02\_puits\_negatif}). $\Delta\chi^2$ relative to $\LCDM$,
+or to $\LCDM$ + SH0ES for the lines with SH0ES.}
+\label{tab:well}
+\end{table}
+
+The well brings no gain on $H_0$: from $68.30$ it reaches at most $68.5$, is rejected from $\Delta\omega=0.005$, and with the
+SH0ES prior the fit returns to $\Delta\omega\approx10^{-3}$. The cost is almost entirely in the CMB, whose share of $\chi^2$
+goes from $591$ to $815$ at $\Delta\omega=0.02$: the residual potential wells modify the acoustic peaks and the lensing. The
+value $H_0\approx73$ of the compressed likelihood is an artefact of the compression, which lets $\omega_c$ rise to
+$0.14$--$0.16$. The opposite case, a bump that lowers $S_8$, is three times weaker in CLASS than in the simplified growth
+calculation: $S_8$ goes from $0.812$ to $0.799$ for $\Delta\chi^2=+3.2$. \emph{In the dark clock the two tensions cannot be
+relieved by the same exchange.} The lock depends only on $\delta V=0$, that is on $\varphi$ being the clock; escaping it
+requires a potential that depends on something other than proper time, such as $V(\varphi,\Box\varphi)$, which brings back
+the sound speed and the instabilities of Sec.~\ref{sec:local}.
+
+The second law gives an independent bound on the well, $\Delta\omega\le0.012$--$0.017$ (Table~\ref{tab:ede}): structure and
+entanglement exclude it separately.
+
+\subsection{Only global properties: no sub-horizon $I$, no momentum exchange}
+\label{sec:global}
+
+A local version of the saturation, $I(t,\mathbf x)$, would decouple the background from the perturbations and could unlock
+the well. Condition C3 forbids it: the entanglement equilibrium of Ref.~\cite{paperI} exists only for $\ell\approx L_{\rm dS}$.
+Below the horizon $I$ is a single number. Above it, a fluctuation of $I$ acts as a separate universe with a different $V$,
+which is absorbed in the mean parameters and does not create a difference between the local $H_0$ ($z<0.15$) and the one
+inferred from the CMB. A dynamics for $I(t)$ adds nothing either: giving $I(t)$ is giving $V(t)$~\cite{paperII}.
+
+The second consequence of C1 concerns $S_8$. Dark scattering, an elastic momentum exchange between dark energy and dark
+matter that slows late growth without touching the background~\cite{Simpson2010,PourtsidouTram2016}, requires a second
+rest frame. Since $\partial_\mu V\propto u_\mu$, the potential acts only along the dust flow, and the clock cannot scatter.
+The latest analysis finds the dark-scattering amplitude compatible with zero and $S_8$ increasing~\cite{DS2025}, so this
+door would not help anyway.
+
+The result is that, in the dark clock, any viable property must be a function of cosmic time, uniform on the clock slices.
+Section~\ref{sec:me} uses exactly this.
+
+%=====================================================================
+\section{Mechanisms that fail}
+\label{sec:excluded}
+%=====================================================================
+
+Figure~\ref{fig:map} summarises what each mechanism can do for $H_0$; the full list is in appendix~\ref{app:log}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig3_mechanisms.pdf}
+\caption{Best-fit $H_0$ without (circles) and with (diamonds) the SH0ES prior for the mechanisms tested in the dark clock.
+Lines marked with an asterisk use distance priors; the others full CLASS with Planck plik-lite, DESI DR2 and Pantheon+.
+Band: SH0ES.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Late potential: the late-time ceiling}
+
+With a free potential the dark clock reproduces any late $H(z)$~\cite{darkclock}. We represent it by a free dark-energy
+density at four nodes ($z=0.5,1,1.5,2.5$) and by $w_0w_a$ (\code{passes/01}, distance priors). With SH0ES, $H_0=69.17$
+($3.7\sigma$) for the free potential, $69.10$ for $w_0w_a$ and $68.54$ for $\LCDM$; without SH0ES, $67.8$ in both dynamical
+cases. This is the model-independent ceiling of late modifications: supernovae fix the shape of $D_L(z)$, BAO fix $H_0r_d$, and
+the CMB fixes $r_d$. In full CLASS (Planck-lite) $w_0w_a$ gives $H_0=67.66$, $68.99$ with SH0ES, $4.5\sigma$: evolving dark
+energy lowers $H_0$.
+
+\subsection{Early bump $V\ge0$}
+
+A bump of $V$ before recombination cannot shorten the sound horizon. Since $\dd(\varepsilon+V)/\dd\ln a=-3\varepsilon$, it only
+slows the dilution of the dark sector, and the energy ends in the dust,
+\begin{equation}
+\varepsilon a^3=\omega_{c,\rm early}-\int a^3\frac{\dd V}{\dd\ln a}\,\dd\ln a,\qquad
+\Delta\omega_c=3\int a^3V\,\dd\ln a>0 .
+\end{equation}
+With SH0ES, $H_0=68.2$--$68.4$ for $z_c=1500$--$8000$, no better than $\LCDM$, and the fit pushes the width to its minimum. This
+is the opposite of axion-like EDE, which adds about $10\%$ of energy and then dilutes as $a^{-6}$.
+
+\subsection{A sound speed for $S_8$}
+
+The higher-derivative term $\gamma(\Box\varphi)^2$ gives the dust a sound speed $c_s^2=\gamma/(2-3\gamma)$~\cite{CMV2014}. A
+Jeans pressure suppresses the small scales first. Lowering $S_8$ to $0.786$ requires $\gamma=3\times10^{-7}$, which erases
+$99\%$ of the power at $k\ge3\,h$/Mpc at $z=3$; the Lyman-$\alpha$ forest limits $\gamma$ to $\lesssim10^{-9}$, and the effect on
+$S_8$ then vanishes (\code{cs\_s8.py}; Ref.~\cite{darkclock} gives a ten times stronger bound). The term also makes the
+perturbations either ghost-like or gradient-unstable~\cite{Firouzjahi2017,Zheng2017}.
+
+\subsection{Varying $G$: allowed by the law, rejected by the full CMB}
+\label{sec:G}
+
+Replacing $R/2$ by $F(\varphi)R/2$ makes $G_{\rm eff}=G/F(t)$ a free function of the clock, and the $\varphi$ equation becomes
+$\dd(\varepsilon a^3)/\dd t=a^3(-\dot V+\dot FR/2)$~\cite{darkclock}: a varying $G$ also exchanges energy with the dust,
+nothing during radiation domination and $\Delta\omega_c\approx\delta\,\omega_m/2$ when $G$ returns to its value in the
+matter era. With the approximate CMB likelihood, a $G$ stronger by $1.8\%$ at recombination gives $H_0=69.6\pm0.8$ and
+$2.6\sigma$; the second law is satisfied if the return is slow, at no cost (Table~\ref{tab:G}, top).
+
+We implemented $G(z)$ in CLASS (\code{VARG}): all background densities and their sources in the perturbed Einstein equations
+are multiplied by $G(z)/G_0=1/(1-\delta S)$, massive neutrinos included, with the $\dot G$ term in $H'$. At equal parameters
+$\delta=0.018$ gives $r_d=145.79$\,Mpc against $145.80$ in the approximate calculation. The full CMB rejects the excess
+(Table~\ref{tab:G}, bottom): the fit returns $G$ to $+0.2\%$, and $+1\%$ costs $\Delta\chi^2=+5.3$, mostly in the CMB. The
+compressed likelihood kept only $\theta_*$, the ratio $\theta_D/\theta_s$, $\omega_b$ and $\omega_c$; the full spectrum also
+sees the relative peak heights and the effect of $G$ on diffusion damping. Together, $G$ and $m_e$ return $G$ to zero.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+\multicolumn{5}{l}{\emph{Approximate CMB + DESI DR2 + Pantheon+} (\code{fphi\_w.py})}\\
+Width of the return (in $\ln a$) & $G_{\rm rec}/G_0$ & $H_0$ & $\chi^2$ & $H_0$ with SH0ES\\
+\midrule
+0.25 (violates the law) & 1.018 & 69.55 & 1418.72 & 70.55\\
+0.5 (allowed) & 1.018 & 69.54 & 1418.75 & 70.55\\
+1.0 (allowed) & 1.018 & 69.51 & 1418.83 & 70.51\\
+\midrule
+\multicolumn{5}{l}{\emph{Full CLASS, Planck-lite + DESI DR2 + Pantheon+} (\code{prof\_G.py}; $z_t=400$, width $0.5$)}\\
+Model & $\delta$ & $H_0$ & $\chi^2$ ($\Delta\chi^2$) & $S_8$\\
+\midrule
+$\LCDM$ & 0 & 68.30 & 2009.6 (0) & 0.812\\
+$G$ free & $+0.2\%$ & 68.52 & 2009.1 ($-0.5$) & 0.813\\
+$G$ fixed & $+1\%$ & 69.24 & 2014.9 ($+5.3$) & 0.820\\
+$G$ fixed & $+2\%$ & 70.26 & 2039.8 ($+30.2$) & 0.829\\
+$G$ free + SH0ES & $+0.6\%$ & 69.18 & 2025.0 & 0.810\\
+$G$ + $m_e$ & $G\to0$, $m_e=1.012$ & 69.83 & 2007.3 ($-2.3$) & 0.825\\
+\bottomrule
+\end{tabular}
+\caption{Varying $G$ through $F(\varphi)R$. The approximate likelihood suggests $H_0\approx69.6$; the full CMB does not.}
+\label{tab:G}
+\end{table}
+
+\subsection{Local couplings and screening}
+\label{sec:local}
+
+A varying electron mass is the most efficient single lever on $H_0$~\cite{HartChluba2020,me2025a}. It needs a function that is
+about $+1\%$ at recombination and vanishes before $z\approx1$, where quasar absorption lines give
+$|\Delta\mu/\mu|=(-1.0\pm1.3)\times10^{-7}$ at $z=0.89$~\cite{Bagdonaite2015} and atomic clocks
+$|\dot\mu/\mu|\lesssim10^{-16}\,\mathrm{yr}^{-1}$~\cite{Godun2014}. The natural attempts are local, and all fail.
+\begin{itemize}
+\item \emph{Density or Ricci coupling.} The molecular clouds in which $\mu$ is measured at $z=0.89$ ($n_{\rm H_2}=10^2$--$10^4$
+cm$^{-3}$) have the mean density of the universe at recombination, $3.6\times10^{-21}$\,g\,cm$^{-3}$, and $R$ equal to
+$0.1$--$10$ times its cosmic value at $z=1100$. Any $m_e(\rho)$ or $m_e(R)$ that gives $0.8\%$ at recombination gives the same
+in these clouds, excluded by a factor $3\times10^4$.
+\item \emph{Screening.} A chameleon or symmetron fixes the field by the local density and fails on the same clouds (or has the
+wrong sign); an unscreened field produces a fifth force (MICROSCOPE: $\beta_e\lesssim10^{-5}$) unless its coupling switches off,
+which brings back an attractor. The Damour--Polyakov attractor~\cite{DamourPolyakov1994} damps a shift only as $a^{-3/4}$ in
+the matter era, a factor $10^{-2}$ by $z=0.89$, a hundred times too little (\code{dp\_attractor.py}).
+\item \emph{Expansion coupling $m_e(\Box\varphi)$.} $\Box\varphi=\theta$ is the only local quantity that does not follow the
+density: $\theta\approx0$ in bound systems and $3H$ in the Hubble flow. It switches off correctly, but a coupling
+$f(\Box\varphi)|H|^2$ turns the vacuum energy into a higher-derivative term with $\gamma_{\rm eff}\sim10^{20}$--$10^{44}$, while
+$\gamma\lesssim10^{-9}$.
+\item \emph{A symmetron carried by the conformal mode} fails in three independent ways (\code{passes/04}): $\varphi$ has no mass
+term (the linearised constraint gives $\delta\dot\varphi=\Phi$); a coupling $A(\varphi)$ cannot be screened because proper time
+differs between the Earth and a void by $|\Phi|/c^2\lesssim10^{-5}$, while a symmetron needs an order-one contrast; and a
+symmetron in $\Box\varphi$ alternates between a ghost ($0<f''<2/3$) and a gradient instability, with no healthy value.
+\end{itemize}
+The pattern is general: \emph{every local quantity built from a propagating field follows the local density}. What is needed
+is a function of cosmic time, which is exactly what $\varphi$ is. In the mimetic framework a Higgs-portal coupling
+$g(\varphi)|H|^2$ makes the Higgs vacuum expectation value a function of time without a new particle or a fifth force; but
+shifting the vev by $0.8\%$ changes the electroweak vacuum energy by $3.7\times10^6$\,GeV$^4$, $2\times10^{44}$ times the
+density at recombination. A Yukawa coupling avoids this term; the remaining issue, the electron zero-point energy, is
+discussed in Sec.~\ref{sec:deltastar}.
+
+\subsection{Curvature}
+
+With Planck-lite, DESI DR2 and Pantheon+, adding $\Omega_k$ to a varying $m_e$ leaves $\Omega_k=0.0012$ and $H_0=69.07$ (70.61
+with SH0ES); curvature adds nothing.
+
+\subsection{Dust created by the potential after recombination}
+\label{sec:crea}
+
+The bottleneck of early solutions is that DESI BAO then push towards $hr_d\approx103$ and $\Omega_m\approx0.285$ while supernovae
+prefer $\Omega_m\approx0.31$~\cite{me2026free,DeusexH0}. An apparent way out is a late $\Omega_m$ larger than
+$\omega_c^{\rm rec}/h^2$, that is matter created after recombination: about $+6\%$ for $H_0=71$ and $+13\%$ for $H_0=73$. This
+is the only new property that follows from the field without adding anything: if $V$ decreases after recombination, its
+energy goes to the mimetic dust, Eq.~\eqref{eq:mim}. The created dust carries no contrast, since $V$ is homogeneous on the
+clock slices: in synchronous gauge $\dot\delta_c=-\theta_m-\Gamma\delta_c$ with $\Gamma=\dd\ln(\varepsilon a^3)/\dd\tau$, which
+lowers $\sigma_8$ without momentum exchange.
+
+\paragraph{Second law.} With created dust $C(a)=D\,\mathrm{sig}[(\ln a+\ln(1+z_t))/s]$ and $V$ reconstructed so that it
+vanishes today, the law closes the window $10<z<100$, where $q$ is nearly flat, and leaves room just after recombination, where
+$q$ falls strongly (Fig.~\ref{fig:second}b; \code{q\_transfer2.py}). The clean case is $z_t\approx300$, $s\le0.5$, $D\le8\%$.
+
+\paragraph{Full CLASS (\code{VCREA}).} At fixed late $\omega_c$, $D=8\%$ lowers $\sigma_8$ from $0.825$ to $0.753$. But at fixed
+early $\omega_c$ and $\theta_s$, $D=5\%$ lowers $H_0$ from $67.9$ to $62.4$ and raises $\Omega_m$ from $0.309$ to $0.381$: the
+added matter raises $H(z)$ between recombination and today, shortens $D_M(z_*)$, and $h$ must decrease to keep
+$\theta_*=r_s/D_M$. Created matter is anti-$H_0$. Full fits return $D\to0$, with or without SH0ES and with or without $m_e$; at
+fixed $D=3\%$ the cost is $\Delta\chi^2\approx+15$ (upper bound, non-converged profile) and $H_0$ falls to $68.8$.
+
+\subsection{Other candidates from the literature}
+
+Table~\ref{tab:lit} confronts the 2025--2026 candidates with conditions C1--C4.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{4.3cm}p{4.3cm}p{6.2cm}}
+\toprule
+Candidate & Best result & Status in the dark clock\\
+\midrule
+EDE, NEDE, AdS-EDE & $H_0\approx71$--$73$~\cite{EDE2025,AdSEDE2025} & forbidden by the second law above $f\approx0.05$\\
+Sign-switching $\Lambda$ ($\Lambda_s$CDM)~\cite{LsCDM2026} & $H_0\approx69$, $z_\dagger\approx3$ & negative density excluded in the DESI range; a negative $V$ at $z>3$ makes $q$ rise\\
+Dark scattering~\cite{DS2025} & amplitude $\simeq0$, $S_8$ up & impossible ($\partial V\parallel u$) and of the wrong sign\\
+Free-form $m_e(z)$~\cite{me2026free} & $73$ with CMB alone, $\le69.5$ with DESI & exploited: $m_e(I)$ sits at the post-DESI ceiling\\
+Early modified gravity~\cite{EMG2023} & $2.4$--$2.7\sigma$ & varying $G$ rejected by the full CMB\\
+Primordial magnetic fields~\cite{PMF2025} & $H_0\approx70$ & outside the field, no link with $I$\\
+Extra radiation & disfavoured by ACT DR6 & outside the field; no free radiation in the closure\\
+\bottomrule
+\end{tabular}
+\caption{Candidates of the recent literature confronted with the structural constraints of Sec.~\ref{sec:constraints}.}
+\label{tab:lit}
+\end{table}
+
+%=====================================================================
+\section{An electron mass that follows the saturation}
+\label{sec:me}
+%=====================================================================
+
+\subsection{Ansatz}
+
+The saturation $I(t)$ is a global clock whose history is fixed by the content of the universe: $I=0$ with radiation, $I_m=1/10$
+with dust, $2/5$ in de Sitter. We let the electron Yukawa coupling depend on the departure of $I$ from its matter value, on the
+radiation side only:
+\begin{equation}
+\frac{m_e(t)}{m_{e0}}=1+\delta_*\left[\frac{X(t)}{X_*}\right]^n,\qquad X=\max\Bigl(0,1-\frac{I}{I_m}\Bigr)=\max(0,3\wt),
+\label{eq:me}
+\end{equation}
+with $X_*=X(z=1090)=0.243$ and $\delta_*$ the shift at recombination, the only free parameter.
+
+\paragraph{Mean-field reading.} $I/I_m$ plays the role of a reduced temperature. With a Landau free energy for an order
+parameter $\psi$,
+\begin{equation}
+F(\psi)=A\,(I-I_m)\,\psi^2+B\,\psi^4\quad\Rightarrow\quad\psi^2=\frac{A\,I_m}{2B}\,X\quad(I<I_m),\qquad\psi=0\quad(I\ge I_m),
+\end{equation}
+a Yukawa coupling $y\,\psi\,\bar ee$ gives $n=1/2$ and a quadratic coupling $\psi^2\bar ee$ (or $\psi^2|H|^2$, Higgs-portal
+type) gives $n=1$. Then
+\begin{equation}
+\frac{\delta m_e}{m_e}=g\,X^{1/2},\qquad g=\frac{y}{m_e}\sqrt{\frac{A\,I_m}{2B}},\qquad \delta_*=g\,X_*^{1/2}=0.49\,g .
+\end{equation}
+The form is fixed; the amplitude $g$ is not (Sec.~\ref{sec:deltastar}).
+
+\subsection{Automatic switch-off, and a predicted redshift}
+
+$X$ vanishes when $\wt=0$, that is when the radiation pressure balances that of the vacuum, $\rho_r=3\rho_\Lambda$. With Planck
+parameters this happens at
+\begin{equation}
+z_{\rm off}=\Bigl(\frac{3\Omega_\Lambda}{\Omega_r}\Bigr)^{1/4}-1=11.3,
+\end{equation}
+without any adjustment. Afterwards the second law guarantees that $I$ never returns below $I_m$, so $m_e$ keeps its present
+value forever. The quasar and atomic-clock bounds are satisfied identically, not by a damping factor (Table~\ref{tab:profile},
+Fig.~\ref{fig:I}b).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccccccc}
+\toprule
+$z$ & $10^9$ & 3400 & 1500 & 1090 & 300 & 50 & 20 & 11.3 & 0.89 & 0\\
+\midrule
+$X$ & 1 & 0.50 & 0.31 & 0.243 & 0.081 & 0.015 & 0.005 & 0 & 0 & 0\\
+$\delta/\delta_*$, $n=1/2$ & 2.03 & 1.44 & 1.12 & 1 & 0.58 & 0.25 & 0.15 & 0 & 0 & 0\\
+$\delta/\delta_*$, $n=1$ & 4.12 & 2.06 & 1.26 & 1 & 0.33 & 0.06 & 0.02 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Profile of the electron-mass shift, Eq.~\eqref{eq:me}. $z=10^9$: nucleosynthesis; $z=0.89$: quasar bound; $z=0$:
+atomic clocks.}
+\label{tab:profile}
+\end{table}
+
+\subsection{Global, not local}
+
+In the mimetic framework $\varphi=t$, and $y_e(\varphi)$ is a function of cosmic time; the saturation principle chooses it.
+Consequences: $m_e$ is uniform on each clock slice up to $|\Phi|/c^2\sim10^{-5}$, and exactly constant since $z=11.3$. There is
+no fifth force, no violation of the equivalence principle, no clock drift, no effect in molecular clouds; these effects are not
+small, they are zero. The electronic energy gained or lost when $m_e$ changes is exchanged with the mimetic potential, and is
+$\delta\times\rho_e\sim10^{-5}\delta\,\rho_b$, negligible. At $z_{\rm off}$, $\dd y_e/\dd t$ diverges as $(t_c-t)^{-1/2}$ for
+$n=1/2$; this has no observable consequence during the dark ages, but a smoothed version would be cleaner. The law is
+non-local in the field-theory sense, like sequestering or unimodular gravity, which is consistent with C3.
+
+The local rewriting $10I=3R/(\Box\varphi)^2$ is excluded. For dust and $\Lambda$ with local curvature it gives
+$X_{\rm loc}=\Omega_{k,\rm loc}-3\Omega_{\Lambda,\rm loc}$. Today even a deep void ($\delta=-0.8$) has
+$\Omega_{k,\rm loc}\approx0.46<3\Omega_{\Lambda,\rm loc}\approx1.4$. But at $z\approx3$, $\Omega_\Lambda\approx0.03$ and a modest
+underdensity relights $X\approx0.1$--$0.3$, that is $\delta m_e\approx(0.5$--$0.9)\delta_*$. Lyman-$\alpha$ ($\propto m_e$)
+would be shifted by $\sim0.5\%$, a spurious velocity of $\sim1500$\,km/s correlated with density, far beyond what the
+Lyman-$\alpha$ forest allows (an estimate, not a detailed computation). The local form is also singular at halo caustics.
+
+\subsection{Full CLASS fits}
+
+Table~\ref{tab:meplite} compares the profile~\eqref{eq:me} with the instantaneous jump of the native CLASS module. At equal
+$\delta_*$ the profile is indistinguishable from the jump: the gain on $H_0$ is the known gain of a varying electron mass, now
+obtained without a hand-tuned function of time.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{3}{c}{without SH0ES} & \multicolumn{3}{c}{with SH0ES} & &\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & $\delta_*$ & $H_0$ & $\chi^2$ & $\delta_*$ & $H_0$ & $\chi^2$ & Tension & $S_8$\\
+\midrule
+$\LCDM$ & 0 & 68.30 & 2009.6 & 0 & 68.70 & 2028.5 & $4.3\sigma$ & 0.81\\
+Jump at $z=50$ & 0.79\% & 69.26 & 2006.5 & 1.76\% & 70.60 & 2013.9 & $2.7\sigma$ & 0.82\\
+$m_e\propto X^{1/2}$ & 0.78\% & 69.25 & 2006.5 & 1.80\% & 70.64 & 2014.4 & $2.8\sigma$ & 0.82\\
+$m_e\propto X$ & 0.72\% & 69.16 & 2006.7 & 1.50\% & 70.38 & 2015.2 & $2.9\sigma$ & 0.82\\
+\bottomrule
+\end{tabular}
+\caption{Electron mass without the BBN constraint, Planck-lite + DESI DR2 + Pantheon+ (\code{fits\_x.py}). Tension:
+$Q_{\rm DMAP}$.}
+\label{tab:meplite}
+\end{table}
+
+\subsection{Nucleosynthesis chooses the exponent}
+
+At nucleosynthesis $X=1$, so $\delta_{\rm BBN}=\delta_*/X_*^n$: $2.03\,\delta_*$ for $n=1/2$ and $4.12\,\delta_*$ for $n=1$. The BBN
+constraint on $m_e$, $0.998\pm0.014$~\cite{BBNme2026}, is dominated by helium-4, since $Y_P$ increases with $m_e$
+(Table~\ref{tab:bbn}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Model + BBN & $\delta_*$ & $\delta_{\rm BBN}$ & $H_0$ & $\chi^2$ (of which BBN) & Tension & $S_8$\\
+\midrule
+$\LCDM$ & 0 & 0 & 68.30 & 2009.6 & $4.3\sigma$ & 0.81\\
+$n=1/2$ & 0.68\% & 1.4\% & \textbf{69.14} & 2008.0 (1.3) & $\mathbf{3.4\sigma}$ & 0.82\\
+$n=1/2$ + SH0ES & 1.05\% & 2.1\% & 69.82 & 2019.7 (2.8) & --- & 0.82\\
+$n=1$ & 0.27\% & 1.1\% & 68.69 & 2008.9 (0.9) & --- & 0.81\\
+\bottomrule
+\end{tabular}
+\caption{With the BBN prior, Planck-lite + DESI DR2 + Pantheon+ (\code{fits\_bbn.py}).}
+\label{tab:bbn}
+\end{table}
+
+The quadratic coupling ($n=1$) is killed: the electron would be four times more shifted at nucleosynthesis and the gain
+disappears ($H_0=68.7$). The linear Yukawa coupling to the order parameter ($n=1/2$) survives with $H_0=69.1$ and $3.4\sigma$. The
+ratio $\delta_{\rm BBN}/\delta_*\simeq2$ is a prediction (Sec.~\ref{sec:predictions}). CLASS computes $Y_P$ with the standard
+electron mass; the shift of $Y_P$ induced by $\delta_{\rm BBN}$ slightly modifies the damping tail, an effect not included that
+would add a small cost.
+
+\subsection{The full framework: clock potential + $m_e(I)$}
+
+The full closed dark clock has two ingredients: the late potential, represented by $w_0w_a$ (same background and growth to
+$1$--$2\%$~\cite{darkclock}), and $m_e(I)$ with $n=1/2$ and the BBN prior (Table~\ref{tab:full}).
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+Data & Model & $H_0$ & $\chi^2$ & $H_0$ (SH0ES) & $\chi^2$ (SH0ES) & Tension & $S_8$\\
+\midrule
+Planck-lite & $\LCDM$ & 68.30 & 2009.6 & 68.70 & 2028.5 & $4.3\sigma$ & 0.81\\
++ DESI DR2 & $w_0w_a$ & 67.66 & 2001.0 & 68.99 & 2021.3 & $4.5\sigma$ & 0.83\\
++ Pantheon+ & $m_e(I)$ + BBN & 69.14 & 2008.0 & 69.82 & 2019.7 & $3.4\sigma$ & 0.82\\
+& $w_0w_a$ + $m_e(I)$ + BBN & 68.04 & 2001.1 & 69.59 & 2017.3 & $4.0\sigma$ & 0.83\\
+\midrule
+P-ACT & $\LCDM$ & 68.34 & 1803.6 & 68.62 & 1822.8 & $4.4\sigma$ & 0.81\\
++ DESI DR2 & $w_0w_a$ & 67.63 & 1794.9 & 68.98 & 1815.1 & $4.5\sigma$ & 0.83\\
++ Pantheon+ & $m_e(I)$ + BBN & 69.01 & 1802.4 & 69.93 & 1814.2 & $3.4\sigma$ & 0.82\\
+& $w_0w_a$ + $m_e(I)$ + BBN & 67.81 & 1795.0 & 69.58 & 1812.1 & $4.1\sigma$ & 0.83\\
+\bottomrule
+\end{tabular}}
+\caption{Best fits of the full framework with Planck-lite and with P-ACT (\code{fits\_bbn.py}, \code{fits\_pact.py}).
+P-ACT, $m_e(I)$ + BBN: $\delta_*=0.53\%$ ($1.03\%$ with SH0ES).}
+\label{tab:full}
+\end{table}
+
+Three points stand out. (i) ACT DR6 does not change the conclusions: the numbers agree with Planck-lite to $0.1$--$0.2$. The
+preference of ACT for a heavier electron seen in the literature ($+1.7\%$, $H_0=70.5$) comes from ACT alone with DESI; in P-ACT
+low-$\ell$ Planck brings it back to $0.5$--$1\%$, and the BBN ratio limits it further. (ii) Evolving dark energy and the electron
+mass pull $H_0$ in opposite directions: $w_0w_a$ lowers $H_0$ by about $0.6$, $m_e(I)$ raises it by about $0.4$ without SH0ES,
+and adding $m_e(I)$ to $w_0w_a$ does not improve the fit ($\chi^2$ 2001.1 vs 2001.0), as found in Ref.~\cite{me2025c}. (iii) The
+$w_0w_a$ fits satisfy the second law over the whole past history ($\dd q/\dd\ln a\le-0.003$, \code{q\_w0wa.py}); the possible
+violation concerns the future~\cite{paperII}.
+
+%=====================================================================
+\section{Posteriors with the current CMB combination}
+\label{sec:mcmc}
+%=====================================================================
+
+The final analysis samples the three models of the closed dark clock with the level-3 data: P-ACT, SPT-3G D1 T\&E, Planck PR4
+and SPT-3G D1 lensing with HMcode, DESI DR2 and Pantheon+, plus the BBN prior on $m_e$. Table~\ref{tab:mcmc} and
+Figs.~\ref{fig:H0}--\ref{fig:post} give the results.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+Model & $H_0$ & $H_0$ (validated) & $H_0$ with SH0ES & $S_8$ & $\chi^2_{\min}$ & Tension (Gauss / $Q_{\rm DMAP}$)\\
+\midrule
+$\LCDM$ & $68.19\pm0.24$ & $68.23\pm0.24$ & $68.45\pm0.23$ & $0.819\pm0.006$ & 1989.7 & $4.5\sigma$ / $4.5\sigma$\\
+$m_e(I)$ + BBN & $\mathbf{68.97\pm0.57}$ & $68.93\pm0.56$ & $69.93\pm0.51$ & $0.821\pm0.007$ & 1987.5 & $\mathbf{3.5\sigma}$ / $\mathbf{3.4\sigma}$\\
+$w_0w_a$ + $m_e(I)$ + BBN & $67.72\pm0.72$ & $67.72\pm0.77$ & $69.53\pm0.63$ & $0.828\pm0.007$ & 1979.8 & $4.1\sigma$ / $4.2\sigma$\\
+\bottomrule
+\end{tabular}}
+\caption{Posterior means and standard deviations (P-ACT + SPT-3G D1 + PR4 and SPT-3G lensing + DESI DR2 + Pantheon+, HMcode).
+``Validated'': importance-reweighted on 160 exact CLASS points (\code{chains/tensions\_pact\_lens\_spt\_sptlens\_nl.json}).}
+\label{tab:mcmc}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig4_H0_models.pdf}
+\caption{$H_0$ for the three models of the closed dark clock, without (circles) and with (diamonds) the SH0ES prior. Band:
+SH0ES $73.04\pm1.04$.}
+\label{fig:H0}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig5_posteriors.pdf}
+\caption{(a) Posteriors of $H_0$ without SH0ES. (b) $H_0$ against the electron-mass shift at recombination in the $m_e(I)$
+model; each $+0.5\%$ on $m_e$ gives about $+0.8\kms$. (c) $w_0$--$w_a$ in the full model. Contours: $68\%$ and $95\%$.}
+\label{fig:post}
+\end{figure}
+
+\paragraph{Parameters.} For $m_e(I)$ + BBN, $\delta_*=(0.53\pm0.35)\%$ ($1.5\sigma$ from zero), $\omega_c=0.1194\pm0.0012$,
+$n_s=0.971\pm0.003$; with SH0ES, $\delta_*=(1.06\pm0.32)\%$. In the full model, $\delta_*=(0.11\pm0.45)\%$, $w_0=-0.85\pm0.06$ and
+$w_a=-0.54\pm0.22$ ($w_0$ is $2.7\sigma$ from $-1$); with SH0ES $\delta_*=(0.78\pm0.45)\%$, $w_0=-0.93\pm0.05$, $w_a=-0.29\pm0.21$.
+The data prefer $m_e(I)$ over $\LCDM$ by $\Delta\chi^2=-2.2$ for one parameter, and $w_0w_a$ by a further $-7.7$ for two.
+
+\paragraph{Reading.}
+\begin{enumerate}
+\item \emph{Ceiling.} The posterior of the $m_e(I)$ model reproduces the best fits of Sec.~\ref{sec:me}: $H_0=69.0\pm0.6$, and the
+tension with SH0ES goes from $4.5\sigma$ to $3.4\sigma$. Even with SH0ES imposed, $H_0=69.9\pm0.5$. The ceiling
+$H_0\approx69$--$70$ is not a limitation of a particular fit but a property of the posterior.
+\item \emph{Competition.} When $w_0w_a$ is free, $\delta_*$ drops from $0.53\%$ to $0.11\%$ and $H_0$ falls to $67.7$. This is
+the $H_0$--$\Omega_m$ bottleneck~\cite{me2026free,DeusexH0}: DESI and supernovae prefer evolving dark energy, which prefers a low
+$H_0$, while an early solution lowers $\Omega_m$ and raises $hr_d$. In the dark clock the two signals do not add up.
+\item \emph{$S_8$.} $0.82$--$0.83$ in the three models; the lock forbids lowering it. This is compatible with
+KiDS-Legacy~\cite{KiDS2025} and about $2\sigma$ from DES Y6~\cite{DESY6}.
+\item \emph{SPT-3G lensing} favours a slightly lower $\omega_c$, which lowers $\delta_*$ from $0.73\%$ (without it) to $0.53\%$ and
+$H_0$ by $0.2$; the conclusions are unchanged (appendix~\ref{app:like}).
+\end{enumerate}
+
+%=====================================================================
+\section{The amplitude $\delta_*$ and the zero-point energy}
+\label{sec:deltastar}
+%=====================================================================
+
+The framework fixes the form of the coupling: exponent $1/2$, switch-off at $z=11.3$, BBN ratio $2.03$. Can it fix the
+amplitude? The data require $g=\delta_*/X_*^{1/2}\approx0.011\pm0.007$. Natural values are $g\sim1$ ($\psi$ is $I$ itself), which
+gives $\delta_*\approx0.5$, excluded by a factor $\sim70$, or $g\sim(m_e/M_P)^k$, which gives no effect. The required value is
+small but not tiny. It is of the order of $2\alpha=0.0146$, but nothing justifies the comparison and we do not use it.
+
+The real obstruction is elsewhere. A Dirac loop gives $\rho_{\rm vac}\propto-m_e^4\ln(m_e^2/\mu^2)/(16\pi^2)$, so that a change
+$\delta$ of $m_e$ between recombination and $z=11$ changes the vacuum energy by $\Delta\rho_{\rm vac}\approx m_e^4\delta/(4\pi^2)$,
+up to a logarithm of order one (Table~\ref{tab:zpe}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{cccc}
+\toprule
+$\delta_*$ & $\Delta\rho_{\rm vac}$ & $\Delta\rho_{\rm vac}/\rho(z=1090)$ & $\Delta\rho_{\rm vac}/\rho_\Lambda$\\
+\midrule
+0.5\% & $8.6\times10^{18}$\,eV$^4$ & $4\times10^{20}$ & $3\times10^{29}$\\
+0.7\% & $1.2\times10^{19}$\,eV$^4$ & $6\times10^{20}$ & $5\times10^{29}$\\
+1.0\% & $1.7\times10^{19}$\,eV$^4$ & $9\times10^{20}$ & $7\times10^{29}$\\
+\bottomrule
+\end{tabular}
+\caption{Change of the electron zero-point energy (\code{docs/05\_DELTA\_STAR.md}).}
+\label{tab:zpe}
+\end{table}
+
+\paragraph{What is specific to the mimetic framework.} In general relativity a time-dependent vacuum energy violates the Bianchi
+identity, and one knows that something is missing. In the dark clock $\varphi=t$, so any homogeneous time-dependent density is
+indistinguishable from a potential $V(\varphi)$, and Eq.~\eqref{eq:mim} converts it into mimetic dust. The decrease of $m_e$
+between recombination and $z=11$ would create dust $\sim10^{20}$ times the ambient density; the universe would close at once.
+There is no formal inconsistency and no warning: the outcome is simply catastrophic. The framework does not hide the problem, it
+makes it observable.
+
+\paragraph{Necessary condition.} Any derivation of $\delta_*$ requires that the time variation of the electron zero-point energy
+be decoupled from gravity to better than one part in $\sim10^{21}$. This is the cosmological-constant problem applied to a
+difference between two epochs rather than to an absolute value, and it is shared by every model of a varying electron mass,
+which usually ignore it. Possible ways out, none of them a result yet:
+\begin{enumerate}
+\item \emph{Sequestering}~\cite{KaloperPadilla2014}: global constraints cancel the vacuum energy at all loops. Like $I$, they are
+global. But sequestering cancels only the space-time average, which is dominated by late times where $\Delta\rho=0$; a transient
+variation leaves a residual. One would need to show that the residual follows $I$ and vanishes with it.
+\item \emph{Closure as a consistency condition.} If $\Delta\rho_{\rm vac}$ gravitated, $\wt$ would change by $\sim10^{20}$ and the
+closure would be violated. The closure demands that the zero-point energy not gravitate, but provides no mechanism.
+\item \emph{Unimodular gravity}~\cite{HT1989,Unruh1989} removes the constant part of the vacuum energy; a varying part must still
+be exchanged with something~\cite{JPS2017}, which brings back the mimetic dust.
+\item \emph{Varying $\alpha$ instead of $m_e$} has the same problem (electromagnetic zero point) and is less efficient for $H_0$.
+\end{enumerate}
+We therefore present $\delta_*$ as a single phenomenological parameter with its posterior.
+
+%=====================================================================
+\section{Predictions}
+\label{sec:predictions}
+%=====================================================================
+
+\begin{enumerate}
+\item \textbf{$H_0\lesssim70$.} The closed dark clock gives $H_0=69.0\pm0.6$ and at most $69.9\pm0.5$ with SH0ES. If the local
+distance ladder converges on $73$, the framework is in $3.4\sigma$ tension; if it converges on $69$--$70$, as some TRGB and JAGB
+calibrations~\cite{CCHP2024} and sound-horizon-free measurements~\cite{PantosPerivolaropoulos2026} suggest, it is comfortable.
+This coincides with the post-DESI ceiling found for all early solutions~\cite{me2026free,DeusexH0}.
+\item \textbf{No early dark energy above $f\simeq0.05$.} A detection with $f\gtrsim0.06$ by SPT-3G or Simons Observatory would
+refute the second law.
+\item \textbf{Helium.} $\delta_{\rm BBN}\simeq2.03\,\delta_*\approx1$--$1.4\%$, so $Y_P$ slightly above the standard prediction
+($\sim1\sigma$ with current helium measurements). CMB measurements of $Y_P$ (Simons Observatory, CMB-S4) and new spectroscopic
+abundances will test the ratio, which depends only on the exponent.
+\item \textbf{No variation of $m_e$ after $z=11.3$}, exactly: quasar, Lyman-$\alpha$, 21-cm at $z<11$ and atomic-clock bounds
+must keep improving without a signal. A detection of $\Delta\mu/\mu\neq0$ at $z<11$ would refute the global form. A shift at
+$z>11.3$ (21-cm cosmic dawn, recombination lines) should follow $X^{1/2}$.
+\item \textbf{Evolving dark energy and a higher $H_0$ do not add up.} With $m_e(I)$ the DESI preference weakens; with free $w_0w_a$
+the electron-mass shift goes to zero. DESI DR3 and Euclid will sharpen this anticorrelation.
+\item \textbf{$S_8\simeq0.82$}, with growth equal to $w_0w_a$ within $1$--$2\%$ and massive cluster counts about $3\%$ lower at
+fixed $H(z)$~\cite{darkclock}.
+\item \textbf{Second law and thawing.} The thawing of dark energy suggested by DESI stops now~\cite{paperII}.
+\end{enumerate}
+
+%=====================================================================
+\section{Discussion}
+\label{sec:discussion}
+%=====================================================================
+
+\paragraph{What the closure brings to the tensions.} Not a solution, but a sharp position. The second law, which was introduced
+to make the trace law testable~\cite{paperII}, turns out to be a constraint on $q(t)$ that rules out the most popular early
+solution. The clock structure, $\delta V=0$, links $H_0$ and $S_8$ so that no exchange between dark energy and dark matter
+relieves both. The horizon-scale nature of the equilibrium forbids local couplings. What remains is a single function of cosmic
+time, uniform in space, which the framework supplies with a definite form: an electron mass that follows the saturation and
+switches itself off when the pressure of radiation balances that of the vacuum.
+
+\paragraph{Lessons from compressed likelihoods.} Three times in this study a compressed CMB likelihood suggested a solution that
+the full CMB rejected: the negative well ($73$ with distance priors, $68.5$ in CLASS), the varying electron mass ($83.8$ and
+$73.3$ with SH0ES in distance priors, $69.3$ in CLASS) and varying $G$ ($69.6$ with an approximate CMB, $68.5$ in CLASS).
+Distance priors assume standard early physics and leave the degeneracies with $\omega_c$ open. Every claim about early
+solutions must be made with the full spectra.
+
+\paragraph{Relation to the literature.} Our $m_e(I)$ results agree with the full analyses of a varying electron mass with ACT DR6
+and DESI DR2 ($H_0=69.4\pm0.7$, $3.4\sigma$~\cite{me2025a}) and with the observation that dynamical dark energy and $m_e$
+compete~\cite{me2025c}. The difference is that the time dependence, usually a step with a free transition redshift or a free
+form~\cite{me2026free}, is here fixed by the framework, at no cost in $\chi^2$.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item ACT DR6 lensing is not included; SPT-3G D1 and Planck PR4 lensing replace it.
+\item Plik-lite instead of the full Planck likelihood; the profile of created dust (\code{prof\_crea}) did not converge and its
+$\chi^2$ are upper bounds; the second-law thresholds use a fluid EDE model.
+\item The varying-$G$ patch treats $G(t)$ as uniform and neglects $\delta F$ terms and the small transfer to the dust; these are of
+order $\delta$ times a small correction and cannot compensate $\Delta\chi^2=+5$ at $\delta=1\%$.
+\item The effect of $\delta_{\rm BBN}$ on $Y_P$ in the CMB is not included.
+\item The emulated MCMC is validated by importance reweighting; an independent exact chain was not run.
+\item $\delta_*$ is not derived (Sec.~\ref{sec:deltastar}), and the mean-field form of Eq.~\eqref{eq:me} is motivated, not
+derived from a microscopic dynamics of the order parameter.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+The closed dark clock, a mimetic conformal mode whose potential is fixed by the entanglement saturation of the Hubble diamond,
+was confronted with the Hubble and $S_8$ tensions through twenty mechanisms and the current CMB, lensing, BAO and supernova data.
+Its structure excludes almost all known solutions: the second law, equivalent to a non-increasing deceleration parameter,
+forbids early dark energy above $f\simeq0.05$; the clock slices lock $H_0$ and $S_8$ together; the equilibrium exists only at the
+horizon scale, which forbids local couplings and dark momentum exchange. Varying $G$, created dust and late potentials fail in
+full Boltzmann computations. The one mechanism that survives is an electron mass that follows the saturation, whose switch-off
+at $z=11.3$ and whose BBN-to-recombination ratio $2.03$ are predicted. It gives $H_0=68.97\pm0.57\kms$ and reduces the tension
+from $4.5\sigma$ to $3.4\sigma$, with a ceiling $H_0\lesssim70$, and it is absorbed by the evolving dark energy preferred by DESI.
+Its amplitude is not derived, and the conversion of the electron zero-point energy into mimetic dust is the open problem. The
+framework takes sides: either part of the SH0ES value is systematic, or the closure is wrong. Local distances, early dark energy
+searches, helium measurements and DESI DR3 will decide within a few years.
+
+\section*{Declarations}
+\paragraph{Funding} No funding was received for this work.
+\paragraph{Conflict of interest} The author declares no conflict of interest.
+\paragraph{Data availability} This work uses only public data: Planck 2018 plik-lite~\cite{PrinceDunkley2019}, ACT DR6
+CMB-only~\cite{ACTDR6}, SPT-3G D1 T\&E~\cite{SPT3GD1} and lensing~\cite{SPTlens}, Planck PR4 lensing~\cite{PR4lens}, DESI DR2
+BAO~\cite{DESI2025}, Pantheon+~\cite{Scolnic2022,Brout2022} and SH0ES~\cite{Riess2022}.
+\paragraph{Code availability} The CLASS patches, likelihoods, fits, Monte Carlo chains, figures and the log of all passes are
+available at \repo~\cite{repo} under the MIT licence.
+
+\appendix
+
+%=====================================================================
+\section{Log of the twenty directions}
+\label{app:log}
+%=====================================================================
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabular}{rp{4.6cm}p{2.4cm}p{6.2cm}}
+\toprule
+\# & Direction & Verdict & Key numbers\\
+\midrule
+1 & Free late potential (4 nodes), $w_0w_a$ & late ceiling & $H_0\le69.2$ with SH0ES ($3.7\sigma$)\\
+2 & Early mimetic bump $V>0$ & energy returns to dust & $H_0\approx68.2$--$68.4$\\
+3 & $\gamma(\Box\varphi)^2$ sound speed for $S_8$ & Lyman-$\alpha$ & $S_8=0.79$ needs $\gamma\approx3\times10^{-7}$; bound $\lesssim10^{-9}$\\
+4 & Negative well $V<0$ (AdS-EDE analogue) & $H_0$--$S_8$ lock & $73$ with distance priors (artefact); CLASS: $H_0\le68.5$, $S_8$ up to $0.95$\\
+5 & Early bump to lower $S_8$ (CLASS) & too weak & $S_8$ $0.812\to0.799$, $\Delta\chi^2=+3.2$\\
+6 & $m_e$ coupled to density or $R$ & molecular clouds & $R$ at $z=0.89$ $\approx R_{\rm cosmic}(z=1100)$\\
+7 & Screening (chameleon, symmetron, Vainshtein), $m_e(\Box\varphi)$ & vacuum energy worse & $\gamma_{\rm eff}\sim10^{20}$--$10^{44}$\\
+8 & $F(\varphi)R$, varying $G$ (approximate CMB) & superseded by 9 & $H_0=69.6$, $2.6\sigma$\\
+9 & Varying $G$ in full CLASS & rejected & $H_0=68.5$ ($69.2$ with SH0ES), $4.0\sigma$; $+1\%$ costs $+5.3$\\
+10 & Second law $\Leftrightarrow$ $q$ non-increasing & exclusion tool & EDE $f<0.04$--$0.05$; $w\to1$: $f<0.025$; well $\Delta\omega<0.012$--$0.017$\\
+11 & $m_e(I)$, global, $n=1/2$, + BBN & \textbf{best case} & Planck-lite $69.14\to69.82$, $3.4\sigma$; P-ACT $69.01\to69.93$, $3.4\sigma$\\
+12 & Local $m_e(I)$ ($10I=3R/(\Box\varphi)^2$) & Lyman-$\alpha$ & relights in voids at $z\approx3$\\
+13 & $m_e(I)$ with $n=1$ & BBN & $\delta_{\rm BBN}=4.12\,\delta_*$, $H_0=68.7$\\
+14 & $m_e$ + curvature & no gain & $H_0=69.07$\\
+15 & $w_0w_a$ + $m_e(I)$ + BBN & compatible, no gain on $H_0$ & Planck-lite $68.04\to69.59$, $4.0\sigma$; P-ACT $4.1\sigma$\\
+16 & Dark scattering for $S_8$ & forbidden & $\partial V\parallel u$\\
+17 & Sub-horizon fluctuations of $I$ & forbidden & equilibrium at horizon scale only~\cite{paperI}\\
+18 & Literature review 2025--2026 & no compatible property & post-DESI ceiling $\approx69.5$ for early solutions\\
+19 & Dust created by $V$ after recombination & anti-$H_0$ & law: $D\le8\%$ at $z_t=300$; fits: $D\to0$; $D=3\%$ costs $\approx+15$\\
+20 & Final MCMC (SPA + PR4 + SPT-3G lensing, HMcode) & confirms ceiling & $m_e(I)$ + BBN: $68.97\pm0.57$, $3.4\sigma$\\
+\bottomrule
+\end{tabular}
+\caption{All directions tested, in chronological order (\code{JOURNAL\_PISTES.md} in the repository).}
+\end{table}
+
+%=====================================================================
+\section{CLASS implementation}
+\label{app:class}
+%=====================================================================
+
+The patches apply to the upstream CLASS v3 commit given in \code{class/UPSTREAM\_COMMIT}.
+
+\paragraph{Mimetic fluid (\code{class\_mim.patch}).} \code{fluid\_equation\_of\_state = MIM} with parameters \code{omega\_mim}
+($\Delta\omega$), \code{zc\_mim} and \code{s\_mim}, and \code{cs2\_fld = 0}, \code{use\_ppf = no}. The fluid $X$ carries the
+excess $\rho_X=\Delta\omega\,a^{-3}S$ and the pressure $p_X=-V$. With $c_s^2=0$ in its rest frame, $\theta_X=\theta_{\rm CDM}=0$,
+and the sum satisfies exactly $(\delta\rho_{\rm dark}a^3)'=-\varepsilon a^3h'/2$, the synchronous-gauge form of
+Eq.~\eqref{eq:pert}. $X$ starts with adiabatic CDM initial conditions. Check: $\LCDM$ gives $r_d=147.10$\,Mpc and $\sigma_8=0.81$.
+
+\paragraph{Varying $G$ (\code{VARG\_DELTA}, \code{VARG\_ZT}, \code{VARG\_W}).} All background densities, and their sources in the
+perturbed Einstein equations, are multiplied by $G(z)/G_0=1/(1-\delta S)$, with the $\dot G$ term in $H'$.
+
+\paragraph{Electron mass (\code{VARME\_N}).} The function \code{background\_varconst\_of\_z} returns
+$m_e/m_{e0}=1+\delta_*[X(z)/X_*]^n$, with $X$ computed from the background $\wt$; it is used with the native
+\code{varying\_fundamental\_constants} module and \code{varying\_transition\_redshift = 0}, so that only $X$ switches the effect off.
+
+\paragraph{Created dust (\code{VCREA\_D}, \code{VCREA\_ZT}, \code{VCREA\_S}).} The background CDM density is multiplied by
+$1+C(a)$, and the CDM continuity equation in synchronous gauge receives the dilution term $-\Gamma\delta_c$,
+$\Gamma=\dd\ln(\varepsilon a^3)/\dd\tau$, so that created dust carries no contrast.
+
+%=====================================================================
+\section{Likelihood implementations and checks}
+\label{app:like}
+%=====================================================================
+
+All likelihoods are re-implemented in Python without \code{cobaya} or \code{candl}, from the official data releases.
+\begin{itemize}
+\item \emph{Planck PR4 lensing} (\code{plens.py}): CMB-marginalised band powers and covariance from the public PR4 lensing
+release~\cite{PR4lens}.
+\item \emph{SPT-3G D1 T\&E} (\code{spt.py}): band powers, covariance and window functions of the ``SPT-lite'' data~\cite{SPT3GD1}
+(\code{spt\_candl\_data} repository), with $T_{\rm cal}$ and $E_{\rm cal}$ profiled.
+\item \emph{SPT-3G D1 lensing} (\code{spt\_lens.py}): GMV estimator, ``with CMB'' variant, covariance without CMB marginalisation
+and Hartlap correction~\cite{Hartlap2007}, the systematics emulator (a Mat\'ern-5/2 Gaussian process) re-evaluated in numpy,
+foregrounds marginalised analytically, $T_{\rm cal}$ and $E_{\rm cal}$ tied to the primary SPT likelihood.
+\end{itemize}
+
+\paragraph{Effect of the lensing choices.} A first series of chains used linear lensing and no SPT lensing: $\LCDM$
+$68.11\pm0.25$ ($4.6\sigma$), $m_e(I)$ + BBN $69.14\pm0.58$ ($3.3\sigma$, $\delta_*=0.73\pm0.36\%$), full model $67.87\pm0.70$
+($4.0\sigma$, $w_0=-0.84\pm0.06$). The final series (Table~\ref{tab:mcmc}) differs by $0.1$--$0.2$ in $H_0$; the conclusions do not
+change.
+
+\paragraph{Reproduction check.} All scripts were rerun from the public repository: the twelve scripts of passes 1--4 reproduce the
+stored results to better than $0.2\%$ ($|\Delta H_0|<10^{-4}$), and the exact CLASS $\chi^2$ at the best fits of pass 5 are
+reproduced identically (Planck-lite $m_e(I)$ + BBN: 2007.980; SPA + lensing: 1988.169 and 1991.079; mimetic well: 2009.608,
+2056.349, 2012.798).
+
+%=====================================================================
+\section{Reproduction}
+\label{app:repro}
+%=====================================================================
+
+\begin{verbatim}
+pip install -r requirements.txt
+bash setup/setup.sh        # patched CLASS (2 builds), DESI/Pantheon+, plik-lite,
+                           # PR4 and SPT-3G data
+cd passes/05_mecanismes_mcmc
+for m in meBBN LCDM full; do
+  LENS=1 SPT=1 SPTLENS=1 NONLIN=1 python3 mcmc_emu.py $m pact
+done
+SUFFIX=_sptlens_nl python3 post_mcmc.py LCDM meBBN full
+python3 paper/make_paper_figures.py
+\end{verbatim}
+ACT DR6 CMB-only must be downloaded from NASA LAMBDA (\code{dr6\_data\_cmbonly.tar.gz}). Each final chain takes about one hour
+on four cores; the exact CLASS evaluations are cached in \code{chains/cache}.
+
+\begin{thebibliography}{99}
+\bibitem{darkclock} H. Hertault, \emph{The dark clock: the mimetic conformal mode as a unified dark sector}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24877864}{doi:10.5281/zenodo.24877864}.
+\bibitem{paperI} H. Hertault, \emph{The conformal mode as the trace sector: an entanglement-equilibrium principle for the cosmological constant}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24891030}{doi:10.5281/zenodo.24891030}.
+\bibitem{paperII} H. Hertault, \emph{Closing the dark clock: an entanglement trace law for the mimetic potential, and a second-law test against DESI DR2}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24894299}{doi:10.5281/zenodo.24894299}.
+\bibitem{repo} H. Hertault, \emph{continuum-lambda-tensions: codes, CLASS patches, chains and figures for the dark clock and the cosmological tensions}, \repo{} (2026).
+\bibitem{CM2013} A.~H. Chamseddine and V. Mukhanov, \emph{Mimetic dark matter}, JHEP 11 (2013) 135 [arXiv:1308.5410].
+\bibitem{CMV2014} A.~H. Chamseddine, V. Mukhanov and A. Vikman, \emph{Cosmology with mimetic matter}, JCAP 06 (2014) 017 [arXiv:1403.3961].
+\bibitem{Golovnev2014} A. Golovnev, \emph{On the recently proposed mimetic dark matter}, Phys. Lett. B 728 (2014) 39 [arXiv:1310.2790].
+\bibitem{Barvinsky2014} A.~O. Barvinsky, \emph{Dark matter as a ghost free conformal extension of Einstein theory}, arXiv:1311.3111.
+\bibitem{Firouzjahi2017} H. Firouzjahi, M.~A. Gorji and S.~A. Hosseini Mansoori, \emph{Instabilities in mimetic matter perturbations}, JCAP 07 (2017) 031 [arXiv:1703.02923].
+\bibitem{Zheng2017} Y. Zheng, L. Shen, Y. Mou and M. Li, \emph{On (in)stabilities of perturbations in mimetic models with higher derivatives}, JCAP 08 (2017) 040 [arXiv:1704.06834].
+\bibitem{H0DN2025} H0DN collaboration, \emph{The local distance network}, arXiv:2510.23823.
+\bibitem{Riess2025} A.~G. Riess et al., arXiv:2509.01667.
+\bibitem{Riess2022} A.~G. Riess et al., \emph{A comprehensive measurement of the local value of the Hubble constant}, Astrophys. J. Lett. 934 (2022) L7 [arXiv:2112.04510].
+\bibitem{CCHP2024} W.~L. Freedman et al., \emph{Status report on the Chicago--Carnegie Hubble Program}, arXiv:2408.06153.
+\bibitem{TDCOSMO2025} TDCOSMO collaboration, arXiv:2506.03023.
+\bibitem{PantosPerivolaropoulos2026} I. Pantos and L. Perivolaropoulos, arXiv:2601.00650.
+\bibitem{SPT3GD1} E. Camphuis et al. (SPT-3G), \emph{SPT-3G D1: CMB temperature and polarization power spectra and cosmology from 2019 and 2020 observations of the SPT-3G Main field}, arXiv:2506.20707.
+\bibitem{SPTlens} Y. Omori, W.~L.~K. Wu et al. (SPT-3G), \emph{SPT-3G D1 CMB lensing analysis} (2026), data release at \url{https://pole.uchicago.edu/public/data/omori26/}.
+\bibitem{PR4lens} J. Carron, M. Mirmelstein and A. Lewis, \emph{CMB lensing from Planck PR4 maps}, JCAP 09 (2022) 039 [arXiv:2206.07773].
+\bibitem{ACTDR6} T. Louis et al. (ACT), \emph{The Atacama Cosmology Telescope: DR6 power spectra, likelihoods and $\Lambda$CDM parameters}, arXiv:2503.14452.
+\bibitem{Planck2018} Planck collaboration, \emph{Planck 2018 results. VI. Cosmological parameters}, Astron. Astrophys. 641 (2020) A6 [arXiv:1807.06209].
+\bibitem{PrinceDunkley2019} H. Prince and J. Dunkley, \emph{Data compression in cosmology: a compressed likelihood for Planck data}, Phys. Rev. D 100 (2019) 083502 [arXiv:1909.05869].
+\bibitem{DESI2025} DESI collaboration, \emph{DESI DR2 results II: measurements of baryon acoustic oscillations and cosmological constraints}, arXiv:2503.14738.
+\bibitem{Scolnic2022} D. Scolnic et al., \emph{The Pantheon+ analysis: the full data set and light-curve release}, Astrophys. J. 938 (2022) 113 [arXiv:2112.03863].
+\bibitem{Brout2022} D. Brout et al., \emph{The Pantheon+ analysis: cosmological constraints}, Astrophys. J. 938 (2022) 110 [arXiv:2202.04077].
+\bibitem{ChenHuangWang2019} L. Chen, Q.-G. Huang and K. Wang, \emph{Distance priors from Planck final release}, JCAP 02 (2019) 028 [arXiv:1808.05724].
+\bibitem{CLASS1} J. Lesgourgues, \emph{The Cosmic Linear Anisotropy Solving System (CLASS) I: overview}, arXiv:1104.2932.
+\bibitem{CLASS2} D. Blas, J. Lesgourgues and T. Tram, \emph{The Cosmic Linear Anisotropy Solving System (CLASS) II: approximation schemes}, JCAP 07 (2011) 034 [arXiv:1104.2933].
+\bibitem{HMcode} A.~J. Mead, S. Brieden, T. Tr\"oster and C. Heymans, \emph{HMcode-2020: improved modelling of non-linear cosmological power spectra with baryonic feedback}, Mon. Not. Roy. Astron. Soc. 502 (2021) 1401 [arXiv:2009.01858].
+\bibitem{emcee} D. Foreman-Mackey, D.~W. Hogg, D. Lang and J. Goodman, \emph{emcee: the MCMC hammer}, Publ. Astron. Soc. Pac. 125 (2013) 306 [arXiv:1202.3665].
+\bibitem{Hartlap2007} J. Hartlap, P. Simon and P. Schneider, \emph{Why your model parameter confidences might be too optimistic}, Astron. Astrophys. 464 (2007) 399 [astro-ph/0608064].
+\bibitem{RaveriHu2019} M. Raveri and W. Hu, \emph{Concordance and discordance in cosmology}, Phys. Rev. D 99 (2019) 043506 [arXiv:1806.04649].
+\bibitem{BBNme2026} Constraint on the electron mass at nucleosynthesis with the PRIMAT network, arXiv:2602.05720.
+\bibitem{Poulin2019} V. Poulin, T.~L. Smith, T. Karwal and M. Kamionkowski, \emph{Early dark energy can resolve the Hubble tension}, Phys. Rev. Lett. 122 (2019) 221301 [arXiv:1811.04083].
+\bibitem{EDE2025} \emph{Impact of ACT DR6 and DESI DR2 for early dark energy and the Hubble tension}, arXiv:2505.08051.
+\bibitem{SPTAEDE2025} SPT-3G collaboration, \emph{SPT-3G D1: axion early dark energy}, arXiv:2507.23355.
+\bibitem{AdSEDE2025} G.-H. Peng, J.-Q. Jiang, H. Wang and Y.-S. Piao, \emph{Testing $n_s=1$ in light of the latest ACT and SPT data}, arXiv:2509.11902.
+\bibitem{HartChluba2020} L. Hart and J. Chluba, \emph{Updated fundamental constant constraints from Planck 2018 data and possible relations to the Hubble tension}, Mon. Not. Roy. Astron. Soc. 493 (2020) 3255 [arXiv:1912.03986].
+\bibitem{Sekiguchi2021} T. Sekiguchi and T. Takahashi, \emph{Early recombination as a solution to the $H_0$ tension}, Phys. Rev. D 103 (2021) 083507 [arXiv:2007.03381].
+\bibitem{me2025a} \emph{Constraints on the varying electron mass and early dark energy in light of ACT DR6 and DESI DR2}, arXiv:2508.09025.
+\bibitem{me2025b} \emph{Varying electron mass, curvature and lensing amplitude with DESI DR2}, arXiv:2508.19081.
+\bibitem{me2025c} \emph{Dynamical dark energy and a varying electron mass}, arXiv:2510.21931.
+\bibitem{me2026free} \emph{Free-form electron mass variation and the $H_0$--$\Omega_m$ bottleneck}, arXiv:2606.06495.
+\bibitem{DeusexH0} \emph{Deus ex $H_0$}, arXiv:2608.07654.
+\bibitem{LsCDM2026} Sign-switching cosmological constant after DESI DR2, arXiv:2602.12347; see also arXiv:2602.21169.
+\bibitem{DS2025} Dark scattering after DESI DR2, arXiv:2512.17684.
+\bibitem{Simpson2010} F. Simpson, \emph{Scattering of dark matter and dark energy}, Phys. Rev. D 82 (2010) 083505 [arXiv:1007.1034].
+\bibitem{PourtsidouTram2016} A. Pourtsidou and T. Tram, \emph{Reconciling CMB and structure growth measurements with dark energy interactions}, Phys. Rev. D 94 (2016) 043518 [arXiv:1604.04222].
+\bibitem{PMF2025} Primordial magnetic fields and the Hubble tension, arXiv:2503.09599.
+\bibitem{EMG2023} V. Poulin et al., \emph{Probing early modification of gravity with Planck, ACT and SPT}, arXiv:2308.12345.
+\bibitem{DESY6} DES collaboration, \emph{Year 6 results: galaxy clustering and weak lensing}, arXiv:2601.14559.
+\bibitem{KiDS2025} A.~H. Wright et al., \emph{KiDS-Legacy: cosmic shear}, arXiv:2503.19441.
+\bibitem{S8review2026} $S_8$ tension review, arXiv:2602.12238.
+\bibitem{Bagdonaite2015} J. Bagdonaite et al., \emph{Robust constraint on a drifting proton-to-electron mass ratio at $z=0.89$ from methanol observation at three radio telescopes}, Phys. Rev. Lett. 114 (2015) 071301 [arXiv:1311.3438].
+\bibitem{Godun2014} R.~M. Godun et al., \emph{Frequency ratio of two optical clock transitions in $^{171}$Yb$^+$ and constraints on the time variation of fundamental constants}, Phys. Rev. Lett. 113 (2014) 210801 [arXiv:1407.0164].
+\bibitem{DamourPolyakov1994} T. Damour and A.~M. Polyakov, \emph{The string dilaton and a least coupling principle}, Nucl. Phys. B 423 (1994) 532 [hep-th/9401069].
+\bibitem{KaloperPadilla2014} N. Kaloper and A. Padilla, \emph{Sequestering the Standard Model vacuum energy}, Phys. Rev. Lett. 112 (2014) 091304 [arXiv:1309.6562].
+\bibitem{HT1989} M. Henneaux and C. Teitelboim, \emph{The cosmological constant and general covariance}, Phys. Lett. B 222 (1989) 195.
+\bibitem{Unruh1989} W.~G. Unruh, \emph{A unimodular theory of canonical quantum gravity}, Phys. Rev. D 40 (1989) 1048.
+\bibitem{JPS2017} T. Josset, A. Perez and D. Sudarsky, \emph{Dark energy from violation of energy conservation}, Phys. Rev. Lett. 118 (2017) 021102 [arXiv:1604.04183].
+\end{thebibliography}
+\end{document}

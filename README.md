@@ -2,7 +2,7 @@
 
 Horloge sombre mimétique (φ = t, saturation d'intrication I) face aux tensions cosmologiques **H₀** et **S₈**. Ce dépôt réunit les codes, les patches CLASS, les vraisemblances, les chaînes, les figures et le journal complet des 20 pistes testées.
 
-Il accompagne le papier « continuum λ + tensions » (en préparation). Licence MIT.
+Il accompagne le papier [*The dark clock and the cosmological tensions*](paper/dark_clock_tensions.pdf) (source LaTeX et figures dans `paper/`, figures régénérables avec `python3 paper/make_paper_figures.py`). Licence MIT.
 
 ---
 
@@ -138,6 +138,7 @@ passes/
     plens.py, spt.py, spt_lens.py   lensing Planck PR4, SPT-3G D1 lite, lensing SPT-3G D1 GMV (réimplémentés sans cobaya/candl)
     chains/                      chaînes (npz), résumés, tensions, caches d'évaluations CLASS exactes
 setup/setup.sh           installation complète
+paper/                   papier (LaTeX, PDF, figures PDF et make_paper_figures.py)
 ```
 
 ## 5. Méthode MCMC
