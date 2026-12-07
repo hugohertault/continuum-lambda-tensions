@@ -38,6 +38,7 @@ entanglement of the horizon, and a ceiling on $H_0$\par}\vspace{1.1em}
 {\noindent\large Hugo Hertault\par}\vspace{0.3em}
 {\noindent\small\itshape Independent researcher\par}\vspace{1.2em}
 {\let\thefootnote\relax\footnotetext{\scriptsize E-mail: hugohertault@yahoo.fr}}
+{\noindent\small Zenodo: \href{https://doi.org/10.5281/zenodo.24956075}{doi:10.5281/zenodo.24956075}\par}\vspace{1.0em}
 
 \noindent\textbf{Abstract.}
 The dark clock is the mimetic conformal mode of the metric, $\varphi=t$, whose constraint force is a cold dust and whose
@@ -195,7 +196,7 @@ $R=6(\dot H+2H^2)$ and the deceleration parameter $q=-1-\dot H/H^2$,
 \boxed{\;I=\frac{1-q}{5}=\frac{1-3\wt}{10}\;}
 \label{eq:Iq}
 \end{equation}
-(\code{passes/05\_mecanismes\_mcmc/q\_law.py}). The second form is the closure of Ref.~\cite{paperII}; the first does not
+(\code{passes/05\_mechanisms\_mcmc/q\_law.py}). The second form is the closure of Ref.~\cite{paperII}; the first does not
 depend on how $\rho$ and $p$ are counted and applies to any $H(t)$, including theories in which $G$ varies. The saturation
 vanishes in the radiation era, equals $I_m=1/10$ in the matter era and tends to $2/5$ in de Sitter (Fig.~\ref{fig:I}a). The
 closure fixes the potential once $I(t)$ is known~\cite{paperII},
@@ -401,7 +402,7 @@ Bump $V>0$, $z_c=2\times10^4$ & $-0.003$ & 2011.1 ($+1.4$) & 68.30 & 0.805\\
 Bump $V>0$, $z_c=2\times10^4$ & $-0.006$ & 2012.8 ($+3.2$) & 68.27 & 0.799\\
 \bottomrule
 \end{tabular}
-\caption{Mimetic well and bump in full CLASS ($s=0.3$; \code{passes/02\_puits\_negatif}). $\Delta\chi^2$ relative to $\LCDM$,
+\caption{Mimetic well and bump in full CLASS ($s=0.3$; \code{passes/02\_negative\_well}). $\Delta\chi^2$ relative to $\LCDM$,
 or to $\LCDM$ + SH0ES for the lines with SH0ES.}
 \label{tab:well}
 \end{table}
@@ -849,7 +850,7 @@ $\delta_*$ & $\Delta\rho_{\rm vac}$ & $\Delta\rho_{\rm vac}/\rho(z=1090)$ & $\De
 1.0\% & $1.7\times10^{19}$\,eV$^4$ & $9\times10^{20}$ & $7\times10^{29}$\\
 \bottomrule
 \end{tabular}
-\caption{Change of the electron zero-point energy (\code{docs/05\_DELTA\_STAR.md}).}
+\caption{Change of the electron zero-point energy (\code{docs/05\_delta\_star.md}).}
 \label{tab:zpe}
 \end{table}
 
@@ -997,7 +998,7 @@ available at \repo~\cite{repo} under the MIT licence.
 20 & Final MCMC (SPA + PR4 + SPT-3G lensing, HMcode) & confirms ceiling & $m_e(I)$ + BBN: $68.97\pm0.57$, $3.4\sigma$\\
 \bottomrule
 \end{tabular}
-\caption{All directions tested, in chronological order (\code{JOURNAL\_PISTES.md} in the repository).}
+\caption{All directions tested, in chronological order (\code{RESEARCH\_LOG.md} in the repository).}
 \end{table}
 
 %=====================================================================
@@ -1059,7 +1060,7 @@ reproduced identically (Planck-lite $m_e(I)$ + BBN: 2007.980; SPA + lensing: 198
 pip install -r requirements.txt
 bash setup/setup.sh        # patched CLASS (2 builds), DESI/Pantheon+, plik-lite,
                            # PR4 and SPT-3G data
-cd passes/05_mecanismes_mcmc
+cd passes/05_mechanisms_mcmc
 for m in meBBN LCDM full; do
   LENS=1 SPT=1 SPTLENS=1 NONLIN=1 python3 mcmc_emu.py $m pact
 done
@@ -1073,7 +1074,7 @@ on four cores; the exact CLASS evaluations are cached in \code{chains/cache}.
 \bibitem{darkclock} H. Hertault, \emph{The dark clock: the mimetic conformal mode as a unified dark sector}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24877864}{doi:10.5281/zenodo.24877864}.
 \bibitem{paperI} H. Hertault, \emph{The conformal mode as the trace sector: an entanglement-equilibrium principle for the cosmological constant}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24891030}{doi:10.5281/zenodo.24891030}.
 \bibitem{paperII} H. Hertault, \emph{Closing the dark clock: an entanglement trace law for the mimetic potential, and a second-law test against DESI DR2}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24894299}{doi:10.5281/zenodo.24894299}.
-\bibitem{repo} H. Hertault, \emph{continuum-lambda-tensions: codes, CLASS patches, chains and figures for the dark clock and the cosmological tensions}, \repo{} (2026).
+\bibitem{repo} H. Hertault, \emph{continuum-lambda-tensions: codes, CLASS patches, chains and figures for the dark clock and the cosmological tensions}, \repo{} (2026); paper archived at \href{https://doi.org/10.5281/zenodo.24956075}{doi:10.5281/zenodo.24956075}.
 \bibitem{CM2013} A.~H. Chamseddine and V. Mukhanov, \emph{Mimetic dark matter}, JHEP 11 (2013) 135 [arXiv:1308.5410].
 \bibitem{CMV2014} A.~H. Chamseddine, V. Mukhanov and A. Vikman, \emph{Cosmology with mimetic matter}, JCAP 06 (2014) 017 [arXiv:1403.3961].
 \bibitem{Golovnev2014} A. Golovnev, \emph{On the recently proposed mimetic dark matter}, Phys. Lett. B 728 (2014) 39 [arXiv:1310.2790].

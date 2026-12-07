@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Prépare l'environnement de reproduction.
-# Les scripts des passes 05 utilisent des chemins de travail (/tmp/...) : ce script les crée, pour reproduire les calculs à l'identique.
-# Usage : bash setup/setup.sh        (depuis la racine du repo)
+# Prepares the reproduction environment.
+# The pass-05 scripts use working paths (/tmp/...): this script creates them, so that the calculations are reproduced identically.
+# Usage: bash setup/setup.sh        (from the repository root)
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-P5=$REPO/passes/05_mecanismes_mcmc
+P5=$REPO/passes/05_mechanisms_mcmc
 
-echo "== 1. CLASS (build principal : G variable, m_e(I), création de poussière VCREA)"
+echo "== 1. CLASS (main build: varying G, m_e(I), dust creation VCREA)"
 if [ ! -x /tmp/class_public/class ]; then
   git clone https://github.com/lesgourg/class_public /tmp/class_public
   git -C /tmp/class_public checkout "$(head -1 $REPO/class/UPSTREAM_COMMIT)"
@@ -14,25 +14,25 @@ if [ ! -x /tmp/class_public/class ]; then
   make -C /tmp/class_public -j4 class
 fi
 
-echo "== 2. CLASS (build « MIM », fluide mimétique, utilisé seulement par passes/02_puits_negatif)"
+echo "== 2. CLASS ("MIM" build, mimetic fluid, used only by passes/02_negative_well)"
 if [ ! -x /tmp/class_mim/class ]; then
   git clone https://github.com/lesgourg/class_public /tmp/class_mim
   git -C /tmp/class_mim checkout "$(head -1 $REPO/class/UPSTREAM_COMMIT)"
-  git -C /tmp/class_mim apply "$REPO/class/class_mim.patch" || echo "  (class_mim.patch : appliquer à la main si le contexte diffère)"
+  git -C /tmp/class_mim apply "$REPO/class/class_mim.patch" || echo "  (class_mim.patch: apply by hand if the context differs)"
   make -C /tmp/class_mim -j4 class || true
 fi
-echo "   -> pour la passe 02 : export CLASS_EXE=/tmp/class_mim/class"
+echo "   -> for pass 02: export CLASS_EXE=/tmp/class_mim/class"
 
-echo "== 3. Données publiques : DESI DR2 BAO, Pantheon+"
+echo "== 3. Public data: DESI DR2 BAO, Pantheon+"
 mkdir -p /tmp/dl && cp "$REPO/common/fetch_data.py" /tmp/dl/ && python3 /tmp/dl/fetch_data.py
 
 echo "== 4. Planck plik-lite (planck-lite-py)"
 [ -d /tmp/planck-lite-py ] || git clone https://github.com/heatherprince/planck-lite-py /tmp/planck-lite-py
 
-echo "== 6. Répertoire de travail et gabarit C_l (P-ACT, prolongement jusqu'à l = 8600)"
+echo "== 5. Working directory and C_l template (P-ACT, extension up to l = 8600)"
 mkdir -p /tmp/fit && cp "$P5/templates/fid_cl_8600.npy" /tmp/fit/
 
-echo "== 7. Lensing Planck PR4 et SPT-3G D1 (dépôts publics)"
+echo "== 6. Planck PR4 and SPT-3G D1 lensing (public repositories)"
 T=$(mktemp -d)
 git clone --depth 1 https://github.com/carronj/planck_PR4_lensing "$T/pr4"
 mkdir -p "$P5/data_pr4" && cp -r "$T"/pr4/planckpr4lensing/data_pr4/pp_consext8_npipe_smicaed_TiPi_jTP_pre30T_kfilt_rdn0cov_PS1* "$P5/data_pr4/"
@@ -43,11 +43,11 @@ G="$T"/spt/spt_candl_data/SPT3G_D1_KK_v0/GMV
 cp -r "$G"/SPT3G_D1_KK_GMV_bdp.txt "$G"/SPT3G_D1_KK_GMV_cov_noCMBmarg.txt "$G"/emulator "$G"/linear_corrections "$G"/windows "$P5/data_spt3g_kk/"
 rm -rf "$T"
 
-echo "== 8. ACT DR6 CMB-only (à télécharger à la main depuis NASA LAMBDA)"
+echo "== 7. ACT DR6 CMB-only (to be downloaded by hand from NASA LAMBDA)"
 if [ ! -f /tmp/actdata/v1.0/dr6_data_cmbonly.fits ]; then
-  echo "   Télécharger dr6_data_cmbonly.tar.gz (ACT DR6, « CMB-only likelihood ») depuis"
+  echo "   Download dr6_data_cmbonly.tar.gz (ACT DR6, "CMB-only likelihood") from"
   echo "   https://lambda.gsfc.nasa.gov/product/act/actadv_prod_table.html"
-  echo "   puis : mkdir -p /tmp/actdata && tar -xzf dr6_data_cmbonly.tar.gz -C /tmp/actdata"
-  echo "   (sha256 attendu du .fits : voir README)"
+  echo "   then: mkdir -p /tmp/actdata && tar -xzf dr6_data_cmbonly.tar.gz -C /tmp/actdata"
+  echo "   (expected sha256 of the .fits: see README)"
 fi
-echo "Terminé."
+echo "Done."

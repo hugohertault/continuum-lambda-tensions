@@ -46,7 +46,7 @@ def observables(lna,H,ob,om,ok=0.0,om_early=None,dme=0.0):
     g=cs_*f; rcum=np.concatenate([np.zeros((1,H.shape[1])),np.cumsum(0.5*(g[1:]+g[:-1])*d,axis=0)])
     # add r_s contribution before lna0 (radiation era analytic ~ a/(a^2H) ~ const): approx g[0]*1 (int_0^a0 dlna/(aH) = 1/(a0 H0) for rad.)
     rcum=rcum+ (g[0]/1.0)
-    zs_=(1+zstar(ob,ome))*(1+dme)-1; zd_=(1+zdrag(ob,ome))*(1+dme)-1   # 1+z_* ∝ m_e (énergies atomiques)
+    zs_=(1+zstar(ob,ome))*(1+dme)-1; zd_=(1+zdrag(ob,ome))*(1+dme)-1   # 1+z_* ∝ m_e (atomic energies)
     rs=FS*interp(rcum,[zs_])[0]; rd=FD*interp(rcum,[zd_])[0]
     DMs=interp(chi,[zs_])[0]
     R=np.sqrt(om)/C*DMs; lA=np.pi*DMs/rs

@@ -4,7 +4,7 @@ import os, json, numpy as np
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-HERE=os.path.dirname(os.path.abspath(__file__)); P5=os.path.join(HERE,'..','passes','05_mecanismes_mcmc')
+HERE=os.path.dirname(os.path.abspath(__file__)); P5=os.path.join(HERE,'..','passes','05_mechanisms_mcmc')
 CH=os.path.join(P5,'chains'); SUF='_pact_lens_spt_sptlens_nl'
 BLUE,ORANGE,AQUA='#257de0','#f47230','#00b894'; INK='#191919'; INK2='#666666'; GRID='#e6e6e6'; BAND='#d9d9d9'
 COL={'LCDM':BLUE,'meBBN':ORANGE,'full':AQUA}

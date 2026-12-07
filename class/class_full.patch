@@ -7,7 +7,7 @@ index d4e99d1..3a75f1e 100644
   */
  
 +
-+/* VCREA: poussière créée par le potentiel mimétique V après la recombinaison.
++/* VCREA: dust created by the mimetic potential V after recombination.
 +   eps a^3 = omc0 * (1+C(a))/(1+D), C = D*sig((ln a + ln(1+zt))/s) ; V(a) = ∫_{ln a}^0 omc0 C'/(1+D) e^{-3x} dx ; V(1)=0.
 +   env VCREA_D, VCREA_ZT, VCREA_S */
 +static int vcrea_init=0; static double vcD=0., vcZT=300., vcS=0.5;
@@ -24,7 +24,7 @@ index d4e99d1..3a75f1e 100644
 +/* d ln(eps a^3)/d ln a */
 +double vcrea_rate(double a){ if(!vcrea_init) vcrea_setup(); if (vcD==0.) return 0.; double u=(log(a)+log(1.+vcZT))/vcS;
 +  return vcD*0.5/vcS/pow(cosh(u),2)/(1.+vcrea_C(a)); }
-+/* V en unités de omc0*H0^2 */
++/* V in units of omc0*H0^2 */
 +static double vcrea_V(double a){ double x=log(a); int i; double t; if(!vcrea_init) vcrea_setup(); if (vcD==0.) return 0.;
 +  if (x<=vc_lna[0]) return vc_V[0]; if (x>=0.) return 0.; t=(x-vc_lna[0])/(vc_lna[1]-vc_lna[0]); i=(int)t; if(i>=VCN-1) return 0.; t-=i; return vc_V[i]*(1.-t)+vc_V[i+1]*t; }
 +
@@ -186,7 +186,7 @@ index 53a0d43..d0580cf 100644
  
        if (ppt->gauge == synchronous) {
 -        dy[pv->index_pt_delta_cdm] = -metric_continuity; /* cdm density */
-+        dy[pv->index_pt_delta_cdm] = -metric_continuity - a_prime_over_a*vcrea_rate(a)*y[pv->index_pt_delta_cdm]; /* cdm density (+ dilution par poussière créée sans δ) */
++        dy[pv->index_pt_delta_cdm] = -metric_continuity - a_prime_over_a*vcrea_rate(a)*y[pv->index_pt_delta_cdm]; /* cdm density (+ dilution by created dust that carries no δ) */
        }
      }
  

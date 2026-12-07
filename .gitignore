@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
-passes/05_mecanismes_mcmc/data_pr4/
-passes/05_mecanismes_mcmc/data_spt3g/
-passes/05_mecanismes_mcmc/data_spt3g_kk/
+passes/05_mechanisms_mcmc/data_pr4/
+passes/05_mechanisms_mcmc/data_spt3g/
+passes/05_mechanisms_mcmc/data_spt3g_kk/

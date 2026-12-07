@@ -1,7 +1,7 @@
-"""Télécharge les données publiques utilisées par la vraisemblance dans ce dossier.
+"""Downloads the public data used by the likelihood into this folder.
   DESI DR2 BAO : https://github.com/CobayaSampler/bao_data (desi_bao_dr2)
   Pantheon+    : https://github.com/PantheonPlusSH0ES/DataRelease
-Les priors CMB (Chen, Huang & Wang 2019) sont inscrits dans darkclock/likelihood.py."""
+The CMB priors (Chen, Huang & Wang 2019) are written in like.py."""
 import os, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = 'https://raw.githubusercontent.com/CobayaSampler/bao_data/master/desi_bao_dr2/'
@@ -15,7 +15,7 @@ FILES = {
 for name, url in FILES.items():
     dst = os.path.join(HERE, name)
     if os.path.exists(dst):
-        print('déjà présent :', name); continue
-    print('téléchargement :', url)
+        print('already present:', name); continue
+    print('downloading:', url)
     urllib.request.urlretrieve(url, dst)
 print('ok')
