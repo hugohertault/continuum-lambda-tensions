@@ -1,4 +1,5 @@
-"""Post-processing of the emulated MCMCs: tensions with SH0ES (Gaussian on the posterior, and Q_DMAP through the emulator)."""
+"""Post-processing of the emulated MCMCs: tensions with SH0ES (Gaussian on the posterior, and Q_DMAP through the emulator).
+Usage: [DATA=pact|camspec] [SUFFIX=...] python3 post_mcmc.py LCDM meBBN full"""
 import sys, os, json, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import mcmc_emu as M
@@ -17,13 +18,13 @@ def qdmap(model,tag):
     out['Q_DMAP']=float(np.sqrt(max(out['SH0ES']['chi2']-out['no']['chi2'],0)))
     return out
 if __name__=='__main__':
-    res={}
+    res={}; DT=os.environ.get('DATA','pact'); BASE=f'{DT}_lens'+('_spt' if DT=='pact' else '')
     for model in sys.argv[1:]:
-        tag=f'{model}_pact_lens_spt'+os.environ.get('SUFFIX',''); S=json.load(open(f'{HERE}/chains/summary_{tag}.json'))
+        tag=f'{model}_{BASE}'+os.environ.get('SUFFIX',''); S=json.load(open(f'{HERE}/chains/summary_{tag}.json'))
         h,s=S['noSH0ES']['validation']['H0_reweighted']
         r=dict(H0=S['noSH0ES']['H0'],H0_val=[h,s],H0_SH0ES=S['SH0ES']['H0'],S8=S['noSH0ES']['S8'],
                params=S['noSH0ES']['params'],ess=S['noSH0ES']['validation']['ess'],emu=S['emu'],
                tension_gauss=float((73.04-h)/np.hypot(s,1.04)))
         r.update(qdmap(model,tag)); res[model]=r
         print(model,json.dumps(r))
-    json.dump(res,open(f'{HERE}/chains/tensions_pact_lens_spt'+os.environ.get('SUFFIX','')+'.json','w'),indent=1)
+    json.dump(res,open(f'{HERE}/chains/tensions_{BASE}'+os.environ.get('SUFFIX','')+'.json','w'),indent=1)

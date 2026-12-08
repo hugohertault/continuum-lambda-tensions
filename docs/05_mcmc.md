@@ -79,7 +79,22 @@ Key parameters:
 - `plens.py` + `data_pr4/`: Planck PR4 lensing (files from the carronj/planck_PR4_lensing repository, fetched by `setup.sh`).
 - `spt.py`, `spt_lens.py` + `data_spt3g/`, `data_spt3g_kk/`: SPT-3G D1 lite and lensing (from the SouthPoleTelescope/spt_candl_data repository, fetched by `setup.sh`).
 
+## Check with the full Planck likelihood (8 December 2026)
+
+Same pipeline with the CMB replaced by the full Planck likelihood: Planck PR4 (NPIPE) CamSpec TTTEEE high-ℓ (30 ≤ ℓ ≤ 2500, 9915 points) + Planck 2018 low-ℓ TT, both from cobaya 3.6 (called directly on the CLASS spectra), + τ prior + Planck PR4 lensing + DESI DR2 + Pantheon+ (`classlike_camspec.py`, data option `camspec`, run with `SPT=0`). The nine CamSpec nuisance parameters (A_planck, power-law residuals amp/n at 143, 217, 143×217, calTE, calEE) are profiled at each point by bounded least squares with their official priors. About 3 s per point.
+
+| Model | H₀ | H₀ (validated) | H₀ with SH0ES | S₈ | χ²_min | Tension (Gaussian / Q_DMAP) |
+|---|---|---|---|---|---|---|
+| ΛCDM | 68.04 ± 0.28 | 68.04 ± 0.29 | 68.36 ± 0.27 | 0.817 ± 0.008 | 11999.0 | 4.6σ / 4.6σ |
+| **m_e(I) + BBN** | **69.02 ± 0.58** | 69.10 ± 0.55 | 69.96 ± 0.50 | 0.822 ± 0.008 | 11994.9 | **3.3σ / 3.4σ** |
+
+- m_e(I) + BBN: δ_* = +0.73 ± 0.37 % (2.0σ), with SH0ES +1.26 ± 0.34 %; ω_c = 0.1202 ± 0.0013; Δχ² = −4.0 against ΛCDM.
+- Emulator: 568 (ΛCDM) and 737 (m_e) exact points, χ² residual rms 0.25 and 0.33; importance validation ESS 155–158 / 160.
+- Shift relative to the final P-ACT + SPT series: −0.15 in H₀ for ΛCDM, +0.05 for m_e(I). The gain of m_e(I), ΔH₀ ≈ +0.8 to +1.0, and the 3.4σ tension are the same.
+- Files: `chains/summary_*_camspec_lens.json`, `chains/tensions_camspec_lens.json`, caches in `chains/cache/`.
+
 ## Possible extensions
 
+- Full model (w0wa + m_e(I)) with the full Planck likelihood: not run (same script, `python3 mcmc_emu.py full camspec`).
 - ACT DR6 lensing: could be added later if a readable copy of the data is obtained.
 - Optional: a short Metropolis–Hastings chain with exact CLASS for the m_e(I) + BBN model, as an independent check of the emulator. The importance validation makes it hardly necessary.

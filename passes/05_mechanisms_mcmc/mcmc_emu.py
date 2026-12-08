@@ -7,7 +7,7 @@ Method (three steps, each restartable from a cache of exact evaluations):
   3. emcee on the emulator (without then with SH0ES), then validation by importance sampling:
      N_VAL posterior points re-evaluated exactly; weights w = exp(-(χ²_exact - χ²_emu)/2).
 Env: LENS=1 (Planck PR4 lensing), SPT=1 (SPT-3G D1 lite) by default; SPTLENS=1 (SPT-3G D1 GMV lensing), NONLIN=1 (HMcode) optional.
-Usage: python3 mcmc_emu.py <model> <data: pact|plite>   models: LCDM, meBBN, full
+Usage: python3 mcmc_emu.py <model> <data: pact|plite|camspec>   (camspec: full Planck PR4 CamSpec, run with SPT=0)   models: LCDM, meBBN, full
 """
 import sys, os, json, itertools, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,'/tmp/fit'); sys.path.insert(0,HERE)
@@ -24,6 +24,7 @@ BEST={ # best fits without SH0ES (fits_pact.jsonl / fits_bbn.jsonl, fits_full.js
  'plite':{'LCDM':[1.04190,0.02240,0.1190,3.046,0.967,0.0570],
          'meBBN':[1.04189,0.02256,0.12008,3.0454,0.9664,0.05625,1.00682],
          'full':[1.04191,0.02251,0.12017,3.04358,0.96602,0.05512,1.00518,-0.86539,-0.42595]}}
+BEST['camspec']=BEST['plite']   # full Planck (CamSpec NPIPE) runs start from the Planck-lite best fits
 NAMES={'LCDM':BASEN,'meBBN':BASEN+['me'],'full':BASEN+['me','w0','wa']}
 BBN_FACTOR=2.03   # n = 1/2 : δ_BBN = 2.03 δ_*
 
@@ -43,6 +44,7 @@ def _eval(args):
     model,data,q=args
     os.environ.update(OMP_NUM_THREADS='1',VARME_N='0.5',LENS=os.environ.get('LENS','1'),SPT=os.environ.get('SPT','1'),SPTLENS=os.environ.get('SPTLENS','0'),NONLIN=os.environ.get('NONLIN','0'))
     if data=='pact': import classlike_pact as CL
+    elif data=='camspec': import classlike_camspec as CL
     else: import classlike2 as CL
     q=list(map(float,q))
     if not prior_ok(model,q): return None

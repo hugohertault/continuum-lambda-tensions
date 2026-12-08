@@ -57,7 +57,8 @@ as well. One mechanism survives: an electron mass that follows the saturation,
 $m_e=m_{e0}[1+\delta_*(X/X_*)^{1/2}]$ with $X=\max(0,3\wt)$. Its form is fixed by the framework: it switches off exactly when
 $\wt=0$, at $z=11.3$, so that quasar and atomic-clock bounds are satisfied identically, and it is $2.03$ times larger at
 nucleosynthesis than at recombination. An emulated and importance-validated MCMC gives $H_0=68.97\pm0.57\kms$ and
-$\delta_*=(0.53\pm0.35)\%$, reducing the tension with SH0ES from $4.5\sigma$ to $3.4\sigma$; even with the SH0ES prior
+$\delta_*=(0.53\pm0.35)\%$, reducing the tension with SH0ES from $4.5\sigma$ to $3.4\sigma$, and the full Planck PR4 CamSpec likelihood gives the same
+result ($H_0=69.0\pm0.6$, $3.4\sigma$); even with the SH0ES prior
 $H_0$ stays below $70$. With the DESI preference for evolving dark energy ($w_0=-0.85\pm0.06$, $w_a=-0.54\pm0.22$) the
 electron-mass shift is absorbed and $H_0=67.7\pm0.7$. The amplitude $\delta_*$ is not derived: the change of the electron
 zero-point energy would be converted by the mimetic sector into dust $\sim10^{20}$ times the ambient density, and we state
@@ -274,6 +275,13 @@ with HMcode~\cite{HMcode}: the linear spectrum is adequate for Planck PR4 ($L\le
 $L>1000$ measured by SPT, and the SPT lensing $\chi^2$ goes from $29$ (linear) to $13.9$ (HMcode) for 17 band powers. The ACT
 DR6 lensing data could not be retrieved in usable form; SPT-3G lensing replaces it. Appendix~\ref{app:like} describes
 the re-implementations, which do not use \code{cobaya} or \code{candl}.
+
+\paragraph{Level 4: full Planck (check).} The full Planck PR4 (NPIPE) CamSpec TTTEEE high-$\ell$ likelihood~\cite{Rosenberg2022}
+($30\le\ell\le2500$, 9915 data points) and the Planck 2018 low-$\ell$ TT likelihood~\cite{Planck2018like}, in their official
+\code{cobaya}~\cite{cobaya} implementations called directly on the CLASS spectra, with the $\tau$ prior, Planck PR4 lensing,
+DESI DR2 and Pantheon+ (\code{classlike\_camspec.py}). The nine CamSpec nuisance parameters are profiled at each cosmology
+(Appendix~\ref{app:like}). This level is used to check that the $m_e(I)$ result does not depend on the compressed Planck
+likelihoods (Sec.~\ref{sec:mcmc}).
 
 \paragraph{Priors.} SH0ES, $H_0=73.04\pm1.04$~\cite{Riess2022}, is added only in the chains or fits labelled ``with SH0ES''.
 For a varying electron mass we add the BBN constraint $m_e^{\rm BBN}/m_{e0}=0.998\pm0.014$ from the PRIMAT
@@ -811,6 +819,30 @@ $n_s=0.971\pm0.003$; with SH0ES, $\delta_*=(1.06\pm0.32)\%$. In the full model, 
 $w_a=-0.54\pm0.22$ ($w_0$ is $2.7\sigma$ from $-1$); with SH0ES $\delta_*=(0.78\pm0.45)\%$, $w_0=-0.93\pm0.05$, $w_a=-0.29\pm0.21$.
 The data prefer $m_e(I)$ over $\LCDM$ by $\Delta\chi^2=-2.2$ for one parameter, and $w_0w_a$ by a further $-7.7$ for two.
 
+\paragraph{Check with the full Planck likelihood.} The $\LCDM$ and $m_e(I)$ + BBN chains were rerun with the level-4 data, in which
+the CMB is the full Planck PR4 CamSpec TTTEEE likelihood instead of P-ACT and SPT-3G (Table~\ref{tab:camspec}). The result is the
+same: $H_0=69.02\pm0.58$ against $68.97\pm0.57$, a tension of $3.4\sigma$, and $\delta_*=(0.73\pm0.37)\%$ ($2.0\sigma$ from zero;
+$(1.26\pm0.34)\%$ with SH0ES). The preference over $\LCDM$ is slightly stronger, $\Delta\chi^2=-4.0$ (against $-2.2$), and
+$\omega_c=0.1202\pm0.0013$. The emulator reproduces the exact $\chi^2$ to $0.25$--$0.35$, and the importance weights on 160 exact
+points give an effective sample size of 155--158. The ceiling $H_0\approx69$--$70$ is therefore not an artefact of plik-lite or
+of the ACT/SPT combination.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+Model & $H_0$ & $H_0$ (validated) & $H_0$ with SH0ES & $S_8$ & $\chi^2_{\min}$ & Tension (Gauss / $Q_{\rm DMAP}$)\\
+\midrule
+$\LCDM$ & $68.04\pm0.28$ & $68.04\pm0.29$ & $68.36\pm0.27$ & $0.817\pm0.008$ & 11999.0 & $4.6\sigma$ / $4.6\sigma$\\
+$m_e(I)$ + BBN & $\mathbf{69.02\pm0.58}$ & $69.10\pm0.55$ & $69.96\pm0.50$ & $0.822\pm0.008$ & 11994.9 & $\mathbf{3.3\sigma}$ / $\mathbf{3.4\sigma}$\\
+\bottomrule
+\end{tabular}}
+\caption{Same as Table~\ref{tab:mcmc} with the full Planck likelihood (level 4: Planck PR4 CamSpec TTTEEE + Planck 2018 low-$\ell$
+TT + $\tau$ prior + PR4 lensing + DESI DR2 + Pantheon+; \code{chains/tensions\_camspec\_lens.json}). The $\chi^2$ include the
+9915 CamSpec data points and are not comparable with Table~\ref{tab:mcmc}.}
+\label{tab:camspec}
+\end{table}
+
 \paragraph{Reading.}
 \begin{enumerate}
 \item \emph{Ceiling.} The posterior of the $m_e(I)$ model reproduces the best fits of Sec.~\ref{sec:me}: $H_0=69.0\pm0.6$, and the
@@ -823,6 +855,8 @@ $H_0$, while an early solution lowers $\Omega_m$ and raises $hr_d$. In the dark 
 KiDS-Legacy~\cite{KiDS2025} and about $2\sigma$ from DES Y6~\cite{DESY6}.
 \item \emph{SPT-3G lensing} favours a slightly lower $\omega_c$, which lowers $\delta_*$ from $0.73\%$ (without it) to $0.53\%$ and
 $H_0$ by $0.2$; the conclusions are unchanged (appendix~\ref{app:like}).
+\item \emph{Full Planck.} Replacing P-ACT and SPT-3G by the full Planck PR4 CamSpec likelihood changes $H_0$ by $0.05$ and leaves
+the tension at $3.4\sigma$ (Table~\ref{tab:camspec}).
 \end{enumerate}
 
 %=====================================================================
@@ -928,7 +962,9 @@ form~\cite{me2026free}, is here fixed by the framework, at no cost in $\chi^2$.
 \paragraph{Limitations.}
 \begin{itemize}
 \item ACT DR6 lensing is not included; SPT-3G D1 and Planck PR4 lensing replace it.
-\item Plik-lite instead of the full Planck likelihood; the profile of created dust (\code{prof\_crea}) did not converge and its
+\item The full Planck likelihood (PR4 CamSpec) is used only to check $\LCDM$ and $m_e(I)$ + BBN, with its nuisance parameters
+profiled rather than marginalised and low-$\ell$ EE replaced by a $\tau$ prior; the scan of Sec.~\ref{sec:excluded} uses
+plik-lite. The profile of created dust (\code{prof\_crea}) did not converge and its
 $\chi^2$ are upper bounds; the second-law thresholds use a fluid EDE model.
 \item The varying-$G$ patch treats $G(t)$ as uniform and neglects $\delta F$ terms and the small transfer to the dust; these are of
 order $\delta$ times a small correction and cannot compensate $\Delta\chi^2=+5$ at $\delta=1\%$.
@@ -957,7 +993,8 @@ searches, helium measurements and DESI DR3 will decide within a few years.
 \section*{Declarations}
 \paragraph{Funding} No funding was received for this work.
 \paragraph{Conflict of interest} The author declares no conflict of interest.
-\paragraph{Data availability} This work uses only public data: Planck 2018 plik-lite~\cite{PrinceDunkley2019}, ACT DR6
+\paragraph{Data availability} This work uses only public data: Planck 2018 plik-lite~\cite{PrinceDunkley2019} and low-$\ell$
+TT~\cite{Planck2018like}, Planck PR4 CamSpec~\cite{Rosenberg2022}, ACT DR6
 CMB-only~\cite{ACTDR6}, SPT-3G D1 T\&E~\cite{SPT3GD1} and lensing~\cite{SPTlens}, Planck PR4 lensing~\cite{PR4lens}, DESI DR2
 BAO~\cite{DESI2025}, Pantheon+~\cite{Scolnic2022,Brout2022} and SH0ES~\cite{Riess2022}.
 \paragraph{Code availability} The CLASS patches, likelihoods, fits, Monte Carlo chains, figures and the log of all passes are
@@ -1030,8 +1067,16 @@ $\Gamma=\dd\ln(\varepsilon a^3)/\dd\tau$, so that created dust carries no contra
 \label{app:like}
 %=====================================================================
 
-All likelihoods are re-implemented in Python without \code{cobaya} or \code{candl}, from the official data releases.
+All likelihoods of levels 0--3 are re-implemented in Python without \code{cobaya} or \code{candl}, from the official data
+releases; level 4 calls the official \code{cobaya} Planck likelihoods.
 \begin{itemize}
+\item \emph{Planck PR4 CamSpec} (\code{classlike\_camspec.py}): the \code{cobaya} 3.6 likelihood classes for CamSpec NPIPE TTTEEE and
+Planck 2018 low-$\ell$ TT are instantiated directly and fed the lensed CLASS spectra ($D_\ell$ in
+$\mu$K$^2$, $\ell_{\max}=2600$). The nine nuisance parameters ($A_{\rm planck}\sim N(1,0.0025)$, the power-law foreground residuals
+$A$ and $n$ at 143, 217 and $143\times217$ GHz with their uniform ranges, $c_{TE},c_{EE}\sim N(1,0.01)$) are profiled at each
+cosmology by bounded least squares on the Cholesky-whitened residuals, with the low-$\ell$ TT term sharing $A_{\rm planck}$. One
+evaluation, CLASS included, takes about 3~s. For the Planck 2018 best fit ($\LCDM$) the CamSpec $\chi^2$ is 10549 for 9915 data
+points.
 \item \emph{Planck PR4 lensing} (\code{plens.py}): CMB-marginalised band powers and covariance from the public PR4 lensing
 release~\cite{PR4lens}.
 \item \emph{SPT-3G D1 T\&E} (\code{spt.py}): band powers, covariance and window functions of the ``SPT-lite'' data~\cite{SPT3GD1}
@@ -1051,6 +1096,11 @@ stored results to better than $0.2\%$ ($|\Delta H_0|<10^{-4}$), and the exact CL
 reproduced identically (Planck-lite $m_e(I)$ + BBN: 2007.980; SPA + lensing: 1988.169 and 1991.079; mimetic well: 2009.608,
 2056.349, 2012.798).
 
+\paragraph{Full Planck check.} The level-4 chains (Table~\ref{tab:camspec}) use 568 ($\LCDM$) and 737 ($m_e(I)$) exact CLASS
+evaluations for the emulator, plus 320 each for the validation, with and without SH0ES. The shift between P-ACT + SPT and full
+Planck is $-0.15$ in $H_0$ for $\LCDM$ and $+0.05$ for $m_e(I)$, so the gain of the $m_e(I)$ model, $\Delta H_0\simeq+0.8$ to
+$+1.0$, is the same with both CMB data sets.
+
 %=====================================================================
 \section{Reproduction}
 \label{app:repro}
@@ -1065,6 +1115,11 @@ for m in meBBN LCDM full; do
   LENS=1 SPT=1 SPTLENS=1 NONLIN=1 python3 mcmc_emu.py $m pact
 done
 SUFFIX=_sptlens_nl python3 post_mcmc.py LCDM meBBN full
+# full Planck check, after
+#   cobaya-install planck_NPIPE_highl_CamSpec.TTTEEE \
+#     planck_2018_lowl.TT -p $COBAYA_PACKAGES
+for m in LCDM meBBN; do LENS=1 SPT=0 python3 mcmc_emu.py $m camspec; done
+DATA=camspec python3 post_mcmc.py LCDM meBBN
 python3 paper/make_paper_figures.py
 \end{verbatim}
 ACT DR6 CMB-only must be downloaded from NASA LAMBDA (\code{dr6\_data\_cmbonly.tar.gz}). Each final chain takes about one hour
@@ -1092,6 +1147,9 @@ on four cores; the exact CLASS evaluations are cached in \code{chains/cache}.
 \bibitem{PR4lens} J. Carron, M. Mirmelstein and A. Lewis, \emph{CMB lensing from Planck PR4 maps}, JCAP 09 (2022) 039 [arXiv:2206.07773].
 \bibitem{ACTDR6} T. Louis et al. (ACT), \emph{The Atacama Cosmology Telescope: DR6 power spectra, likelihoods and $\Lambda$CDM parameters}, arXiv:2503.14452.
 \bibitem{Planck2018} Planck collaboration, \emph{Planck 2018 results. VI. Cosmological parameters}, Astron. Astrophys. 641 (2020) A6 [arXiv:1807.06209].
+\bibitem{Planck2018like} Planck collaboration, \emph{Planck 2018 results. V. CMB power spectra and likelihoods}, Astron. Astrophys. 641 (2020) A5 [arXiv:1907.12875].
+\bibitem{Rosenberg2022} E. Rosenberg, S. Gratton and G. Efstathiou, \emph{CMB power spectra and cosmological parameters from Planck PR4 with CamSpec}, Mon. Not. Roy. Astron. Soc. 517 (2022) 4620 [arXiv:2205.10869].
+\bibitem{cobaya} J. Torrado and A. Lewis, \emph{Cobaya: code for Bayesian analysis of hierarchical physical models}, JCAP 05 (2021) 057 [arXiv:2005.05290].
 \bibitem{PrinceDunkley2019} H. Prince and J. Dunkley, \emph{Data compression in cosmology: a compressed likelihood for Planck data}, Phys. Rev. D 100 (2019) 083502 [arXiv:1909.05869].
 \bibitem{DESI2025} DESI collaboration, \emph{DESI DR2 results II: measurements of baryon acoustic oscillations and cosmological constraints}, arXiv:2503.14738.
 \bibitem{Scolnic2022} D. Scolnic et al., \emph{The Pantheon+ analysis: the full data set and light-curve release}, Astrophys. J. 938 (2022) 113 [arXiv:2112.03863].

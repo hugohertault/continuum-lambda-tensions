@@ -69,3 +69,10 @@ Detailed χ² are in `docs/05_me_saturation.md` §4–5 ter, `docs/05_report.md`
 - [x] SPT-3G D1 lensing (`spt_lens.py`) in place of ACT DR6, whose file could not be read. Correction: non-linear lensing (HMcode) everywhere.
 - [x] δ_*: not derivable within the current axioms; the obstruction is the zero-point energy (`docs/05_delta_star.md`).
 - [x] Paper: `paper/dark_clock_tensions.pdf`, [doi:10.5281/zenodo.24956075](https://doi.org/10.5281/zenodo.24956075).
+
+## After the paper
+
+- [x] Check with the full Planck likelihood (Planck PR4 CamSpec TTTEEE + 2018 low-ℓ TT via cobaya, + PR4 lensing + DESI DR2 + Pantheon+; `docs/05_mcmc.md`):
+  - ΛCDM: 68.04 ± 0.28, 4.6σ;
+  - **m_e(I) + BBN: 69.02 ± 0.58, 3.4σ, δ_* = 0.73 ± 0.37 %**, Δχ² = −4.0.
+  - Same result as P-ACT + SPT; added to the paper (Sec. 7, Table 10, appendix C).

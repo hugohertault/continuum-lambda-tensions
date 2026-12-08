@@ -50,4 +50,10 @@ if [ ! -f /tmp/actdata/v1.0/dr6_data_cmbonly.fits ]; then
   echo "   then: mkdir -p /tmp/actdata && tar -xzf dr6_data_cmbonly.tar.gz -C /tmp/actdata"
   echo "   (expected sha256 of the .fits: see README)"
 fi
+echo "== 8. Optional: full Planck likelihoods for the CamSpec check (cobaya, GitHub release CobayaSampler/planck_native_data)"
+if python3 -c "import cobaya" 2>/dev/null; then
+  cobaya-install planck_NPIPE_highl_CamSpec.TTTEEE planck_2018_lowl.TT -p "${COBAYA_PACKAGES:-/tmp/cpk}"
+else
+  echo "   cobaya not installed: skipped (pip install cobaya)"
+fi
 echo "Done."

@@ -15,7 +15,7 @@ It accompanies the paper [*The dark clock and the cosmological tensions: a secon
 - CMB lensing: Planck PR4 and SPT-3G D1, with HMcode;
 - BAO: DESI DR2; supernovae: Pantheon+.
 
-The posteriors come from emulated and validated MCMCs (§5).
+The posteriors come from emulated and validated MCMCs (§5). A check with the **full Planck likelihood** (Planck PR4 CamSpec TTTEEE) gives the same answer, see below.
 
 | Model | H₀ (km/s/Mpc) | H₀ with SH0ES | S₈ | χ²_min | Tension (Gaussian / Q_DMAP) |
 |---|---|---|---|---|---|
@@ -35,6 +35,15 @@ Parameters:
 2. The only surviving direction is an electron mass that follows I: m_e = 1 + δ_*·(X/X_*)^½, with X = max(0, 3w_tot). It switches itself off at z = 11.3.
 3. It reduces the tension from 4.5σ to 3.4σ and **caps H₀ at 69–70**, even with SH0ES imposed. This is a falsifiable prediction.
 4. The dynamical dark energy preferred by DESI **absorbs** the m_e effect: the two signals do not add up. This is testable with DESI DR3.
+
+**Check with the full Planck likelihood.** The ΛCDM and m_e(I) + BBN chains were rerun with Planck PR4 (NPIPE) CamSpec TTTEEE + Planck 2018 low-ℓ TT (official cobaya likelihoods, nuisance parameters profiled) + τ prior + PR4 lensing + DESI DR2 + Pantheon+, in place of P-ACT and SPT-3G (`classlike_camspec.py`, `chains/tensions_camspec_lens.json`):
+
+| Model | H₀ | H₀ (validated) | H₀ with SH0ES | S₈ | Tension (Gaussian / Q_DMAP) |
+|---|---|---|---|---|---|
+| ΛCDM | 68.04 ± 0.28 | 68.04 ± 0.29 | 68.36 ± 0.27 | 0.817 ± 0.008 | 4.6σ / 4.6σ |
+| **m_e(I) + BBN** | **69.02 ± 0.58** | 69.10 ± 0.55 | 69.96 ± 0.50 | 0.822 ± 0.008 | **3.3σ / 3.4σ** |
+
+δ_* = +0.73 ± 0.37 % (+1.26 ± 0.34 % with SH0ES) and Δχ² = −4.0 against ΛCDM. The result does not depend on plik-lite or on the ACT/SPT combination.
 
 ## 2. Posteriors
 
@@ -136,6 +145,7 @@ passes/
   05_mechanisms_mcmc/     second law (q_*.py), CLASS fits (fits_*.py, prof_*.py), MCMC (mcmc_emu.py, post_mcmc.py)
     classlike2.py                Planck-lite + DESI + Pantheon+ (+ SH0ES)
     classlike_pact.py            P-ACT (+ SPT-3G, PR4/SPT-3G lensing, HMcode: environment variables)
+    classlike_camspec.py         full Planck check: PR4 CamSpec TTTEEE + 2018 low-ℓ TT (cobaya likelihoods) + PR4 lensing + DESI + Pantheon+
     plens.py, spt.py, spt_lens.py   Planck PR4 lensing, SPT-3G D1 lite, SPT-3G D1 GMV lensing (re-implemented without cobaya/candl)
     chains/                      chains (npz), summaries, tensions, caches of exact CLASS evaluations
 setup/setup.sh           full installation
@@ -169,6 +179,10 @@ cd passes/05_mechanisms_mcmc
 for m in meBBN LCDM full; do LENS=1 SPT=1 SPTLENS=1 NONLIN=1 python3 mcmc_emu.py $m pact; done
 SUFFIX=_sptlens_nl python3 post_mcmc.py LCDM meBBN full
 
+# Full Planck check (about 1 h per model; needs cobaya and the step 8 of setup.sh)
+for m in LCDM meBBN; do LENS=1 SPT=0 python3 mcmc_emu.py $m camspec; done
+DATA=camspec python3 post_mcmc.py LCDM meBBN
+
 # Figures
 python3 figures/make_figures.py
 python3 paper/make_paper_figures.py
@@ -181,6 +195,7 @@ Environment variables:
 - `VARG_DELTA`, `VARG_ZT`, `VARG_W`: G(z).
 - `VCREA_D`, `VCREA_ZT`, `VCREA_S`: dust created by V.
 - `LENS`, `SPT`, `SPTLENS`, `NONLIN`: data sets for P-ACT.
+- `COBAYA_PACKAGES` (default `/tmp/cpk`): where the cobaya Planck likelihood data are installed.
 
 ### Verification from this repository (7 December 2026)
 
@@ -198,12 +213,14 @@ Some keys inside the stored JSON results are in French (they are written by the 
 - ACT DR6 lensing is not included, because the data could not be retrieved. SPT-3G D1 and Planck PR4 lensing replace it.
 - Passes 01 and 03 use compressed CMB priors (`common/like.py`, `like_k.py`). The conclusions of pass 02 obtained with these priors were overturned by full CLASS.
 - The dust-creation profile (`prof_crea`) did not converge: its χ² are upper bounds, as stated in `docs/05_property_review.md`.
+- The full Planck likelihood (PR4 CamSpec) is used only as a check of ΛCDM and m_e(I) + BBN, with its nuisance parameters profiled rather than marginalised and low-ℓ EE replaced by a τ prior. The scan of mechanisms uses plik-lite.
 - δ_* is not derived from the theory (§3).
 
 ## 8. Third-party data and codes (to cite)
 
 - **CLASS**: Lesgourgues 2011; Blas, Lesgourgues & Tram 2011.
 - **Planck 2018 plik-lite** via planck-lite-py (Prince & Dunkley 2019).
+- **Planck PR4 CamSpec** (Rosenberg, Gratton & Efstathiou 2022) and **Planck 2018 low-ℓ TT** (Planck 2018 V), via cobaya (Torrado & Lewis 2021).
 - **ACT DR6 CMB-only** (Louis et al. 2025) via DR6-ACT-lite.
 - **SPT-3G D1 T&E** (Camphuis et al. 2025) and **SPT-3G D1 lensing** (Omori, Wu et al. 2026), via spt_candl_data.
 - **Planck PR4 lensing** (Carron, Mirmelstein & Lewis 2022).

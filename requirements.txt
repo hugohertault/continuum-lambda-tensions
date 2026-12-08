@@ -6,3 +6,4 @@ sacc>=0.12
 astropy>=6.0
 sympy>=1.12
 matplotlib>=3.7
+cobaya>=3.6   # only for the full-Planck check (classlike_camspec.py)
