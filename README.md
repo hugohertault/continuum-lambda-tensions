@@ -29,10 +29,10 @@ Parameters:
 
 **Key points**
 1. The structural constraints of the framework exclude most known solutions to the Hubble tension.
-   - The **second law** dI/dt ≥ 0 is equivalent to "q never increases".
+   - The **second law** dI/dt ≥ 0 is equivalent to "q never increases". The mass thresholds of the Standard Model break this total form in the radiation era; the consistent form is restricted to the dark sector, I_clock = Θ_dark/(10ρ_tot) non-decreasing (`q_dark.py`).
    - The **H₀–S₈ lock** comes from δV = 0 on the slices φ = t.
    - The **absence of sub-horizon fluctuations of I** forbids any local version.
-2. The only surviving direction is an electron mass that follows I: m_e = 1 + δ_*·(X/X_*)^½, with X = max(0, 3w_tot). It switches itself off at z = 11.3.
+2. The only surviving direction is an electron mass that follows I: m_e = 1 + δ_*·(X/X_*)^½, with X = max(0, 3w_tot). It switches itself off at z = 11.3 for massless neutrinos, up to 12.8 for Σm_ν = 0.3 eV (`zoff_nu.py`).
 3. It reduces the tension from 4.5σ to 3.4σ and **caps H₀ at 69–70**, even with SH0ES imposed. This is a falsifiable prediction.
 4. The dynamical dark energy preferred by DESI **absorbs** the m_e effect: the two signals do not add up. This is testable with DESI DR3.
 
@@ -110,7 +110,7 @@ Structural failure in three independent ways. Details: `docs/04_symmetron.md`.
 | same | m_e(I) + BBN | 69.01 | 69.93 | 3.4σ |
 | same | w0wa + m_e(I) + BBN | 67.81 | 69.58 | 4.1σ |
 
-- **Second law**: it excludes EDE above f = 0.04–0.05, phases with w → 1 above f = 0.025, and the well above Δω ≈ 0.015.
+- **Second law**: it excludes EDE above f = 0.04–0.05, phases with w → 1 above f = 0.025. The restricted form is stricter: f = 0.033–0.041 and 0.019–0.023. The well is bounded by Δω ≈ 0.024–0.032 when the dust it removes is put into the potential, as the exchange equation requires (0.012–0.017 if the extra dust alone is counted).
 - **m_e(I) with n = 1**: excluded by BBN.
 - **Local version of m_e(I)**: excluded, because it relights the effect in voids at z ≈ 3.
 - **Dust created by V after recombination**: allowed by the second law, up to about 8 % for z_t = 300 (figure below). But it **lowers** H₀, and the fits send it back to 0.

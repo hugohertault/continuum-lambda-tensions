@@ -76,3 +76,7 @@ Detailed χ² are in `docs/05_me_saturation.md` §4–5 ter, `docs/05_report.md`
   - ΛCDM: 68.04 ± 0.28, 4.6σ;
   - **m_e(I) + BBN: 69.02 ± 0.58, 3.4σ, δ_* = 0.73 ± 0.37 %**, Δχ² = −4.0.
   - Same result as P-ACT + SPT; added to the paper (Sec. 7, Table 10, appendix C).
+
+- [x] Second law restricted to the dark sector (`q_dark.py`): the total law fails at the Standard Model thresholds (ΔI = −0.045 in the radiation era, Dark Geometry Book Two ch. 7). With I_clock = Θ_dark/(10ρ_tot): EDE n=3 f ≤ 0.033 / 0.041 / 0.038 (z_c = 1500 / 3500 / 8000), w → 1 f ≤ 0.019 / 0.023 / 0.020; total-law values reproduced to 0.002. Mimetic well with the removed dust put into V: Δω ≤ 0.029–0.038 (total), 0.024–0.032 (restricted); the earlier 0.012–0.017 counted the extra dust alone. Created dust: within 20 %. w0wa (−0.85, −0.54): both forms satisfied. Added to the paper (Sec. 2.3, 4.1).
+- [x] Switch-off with massive neutrinos (`zoff_nu.py`, Fermi–Dirac, condition p_γ + p_ν = ρ_Λ): z_off = 11.3 (massless), 11.7 (one 0.06 eV), 11.8 (NO, m1 = 0), 12.1 (IO, m3 = 0), 12.4 (NO, Σ = 0.10 eV), 12.8 (Σ = 0.30 eV); limit 13.0. Added to the paper (Sec. 6.2).
+- [x] BBN ratio with the exact e± equation of state: 2.02 at neutron freeze-out instead of 2.03 (Book Two ch. 7). Added to the paper (Sec. 6.5).
